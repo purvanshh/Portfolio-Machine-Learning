@@ -1,7 +1,107 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Github, X } from 'lucide-react';
 
 const systems = [
+    {
+        name: "ARJUNA flight log analysis",
+        tagline: "Drone flight logs checked against the standard, the physics and an independent measurement",
+        pipeline: [
+            { label: "Upload", sub: ".ulg · flight .zip · .csv" },
+            { label: "Convert", sub: "CSV → ARJUNA v1.1 .ulg" },
+            { label: "Verify", sub: "hash chain · schema · frame" },
+            { label: "Rule + physics checks", sub: "13 fault codes, ~1 s, no AI", highlight: true },
+            { label: "Cross-checks", sub: "wind · baro · compass" },
+            { label: "Agent investigation", sub: "code tools, consent per flight" },
+            { label: "Validator", sub: "numbers must trace to a tool" },
+            { label: "Pilot report", sub: "told · thought · really" },
+        ],
+        supportSystems: {
+            security: ["Hash chain verified (verified, verified up to t, modified)", "Unknown schema, frame or profile refused", "GPS and engineer labels never sent to the AI", "AI runs only with consent per flight"],
+            reliability: ["Each check runs on its own", "Missing data is NaN, never 0; gaps never filled", "An uncheckable pre-flight item is unknown, never a pass", "Older analyses re-run from the stored log"],
+            data: ["pyulog import, no hand-written parser", "Approved thresholds in config (16 Nov 2026)", "Converted .ulg and original CSV both downloadable"],
+            observability: ["Coverage table per fault code", "diagnostics holds the error of a failed check", "data_quality lists every repair made to the log"],
+        },
+        failurePath: {
+            trigger: "One check throws on an unusual log",
+            flow: [
+                "The error is caught inside that check",
+                "Coverage table marks it “could not run”",
+                "diagnostics records the error",
+                "The other checks, physics models and report sections carry on",
+            ],
+            outcome: "An upload never fails as a whole. The pilot sees what was checked, what was not, and why.",
+        },
+        decisionLogic: {
+            title: "When a height mismatch becomes a finding",
+            steps: [
+                { label: "Steady setpoint", detail: "The estimate held a steady height setpoint; with several heights the report gives the range instead of one average." },
+                { label: "Independent height", detail: "A range sensor, or GPS climb rate integrated from the ground and shifted for GPS delay, with an uncertainty." },
+                { label: "Anchored and fast enough", detail: "The height is anchored on the ground at both ends of the flight and GPS runs at 8 Hz or faster." },
+                { label: "Above every floor", detail: "The mismatch beats the largest of 0.3 m, three times the uncertainty and 25% of the setpoint; otherwise the report says why it could not judge." },
+            ],
+        },
+        decisions: [
+            { point: "Why an independent height?", tradeoff: "A controller holds its estimate on the setpoint, so setpoint minus estimate stays small even when the drone is elsewhere. Building a second height costs GPS-delay correction and drift handling, and it cannot judge most 5 Hz logs." },
+            { point: "Why convert every CSV to the standard first?", tradeoff: "One pipeline instead of two, and the same flight as CSV and as ULog must give the same answer. The cost is a converter that has to infer units and frames and write down every assumption." },
+            { point: "Why rules before the agent?", tradeoff: "Coverage never depends on the model: findings come from code in about a second. The agent only verifies and orders them, and the validator strips any number it did not get from a tool." },
+        ],
+        metrics: [
+            { value: "0 missed", label: "Expert labels", detail: "188 real flights, 8 fault codes" },
+            { value: "~1 s", label: "Rule checks", detail: "every code, no AI" },
+            { value: "≤ 1%", label: "Weak-motor fit", detail: "error on a simulated 20%-weak motor" },
+            { value: "187", label: "Flights cross-checked", detail: "with no errors" },
+        ],
+    },
+    {
+        name: "Nexora",
+        tagline: "An office-task agent that asks before writes and checks its own results",
+        github: "https://github.com/purvanshh/Nexora",
+        pipeline: [
+            { label: "Task", sub: "natural language, CLI or UI" },
+            { label: "Planner", sub: "gpt-4o-mini, temperature 0" },
+            { label: "Tool call", sub: "api · browser · files" },
+            { label: "Approval gate", sub: "exact payload, approve / reject", highlight: true },
+            { label: "Execute + retry", sub: "5xx only; invoice 409 → GET" },
+            { label: "Verifier", sub: "re-query + scope check" },
+            { label: "Summary", sub: "templates + embedded records" },
+        ],
+        supportSystems: {
+            security: ["Approve or reject before every write", "Sandboxed workspace, path traversal blocked", "Scope check: no out-of-scope writes", "AUTO_APPROVE off by default"],
+            reliability: ["Retries on 5xx and connection errors only", "Client invoice_id with 409 recovery", "Retry / skip / abort escalation", "Leave verifier fails on duplicates"],
+            data: ["Mock FastAPI company: mail, finance, HR", "Seed mail with decoy senders", "Scratchpad memory per task"],
+            observability: ["JSONL trace per run", "Playwright screenshots", "Checked-in clean, chaos and payslip traces"],
+        },
+        failurePath: {
+            trigger: "Invoice POST returns HTTP 500 (CHAOS=1 or PERMANENT_FAIL=1)",
+            flow: [
+                "Retry up to AGENT_RETRIES",
+                "On 409 for its own invoice_id: GET the record and count it as written",
+                "Retries exhausted: ask the user to retry, skip or abort",
+                "Abort: status=failed, facts kept, verification skipped",
+            ],
+            outcome: "A transient 500 recovers without a duplicate invoice. A permanent one stops at a person, not at a guessed success.",
+        },
+        decisionLogic: {
+            title: "How a run is judged",
+            steps: [
+                { label: "Classify the task", detail: "Invoice, payslip or leave; an unknown kind of task fails closed." },
+                { label: "Re-derive the expected values", detail: "From the source APIs (mail, payslip, leave list), or for leave, from the task text only." },
+                { label: "Confirm the state", detail: "A separate query checks the target record exists; leave needs exactly one match." },
+                { label: "Check the scope", detail: "Any write outside what the task allows fails the run." },
+            ],
+        },
+        decisions: [
+            { point: "Why a custom ReAct loop?", tradeoff: "More code to own than a framework, but the loop (plan, tool, observe, retry, escalate, verify) stays visible and can be walked through line by line." },
+            { point: "Why a separate verifier?", tradeoff: "Executors report success they never had. Re-querying catches empty databases and scope bugs, though it is a second opinion against the same mock, not an independent oracle." },
+            { point: "Why approval before writes?", tradeoff: "Slower demos and a human in the loop, but finance and HR writes need a gate before they happen, not only escalation after they fail." },
+        ],
+        metrics: [
+            { value: "10 / 10", label: "Primary task", detail: "happy-path sample, auto-approve" },
+            { value: "10 / 10", label: "Leave write", detail: "after the verifier fix" },
+            { value: "0 / 10", label: "First leave batch", detail: "verifier read agent facts" },
+            { value: "5", label: "Demo scenarios", detail: "clean, chaos, escalate, payslip, leave" },
+        ],
+    },
     {
         name: 'SentinelOps AI',
         tagline: 'Uncertainty-aware incident reasoning with LangGraph orchestration',
@@ -75,9 +175,9 @@ const systems = [
             observability: ['Prometheus metrics (latency, confidence)', 'Structured JSON logging', 'OpenTelemetry trace propagation', 'WebSocket live progress events'],
         },
         failurePath: {
-            trigger: 'LLM response truncated mid-JSON — batch review silently kills all workers',
-            flow: ['security agent calls json.loads() on truncated LLM response', 'JSONDecodeError propagates uncaught from worker thread', 'ThreadPoolExecutor context manager kills remaining workers on exit', 'No output, no errors, no results file written', 'TokenBudget.used returns 0 — token counter never wired to agents'],
-            outcome: 'Fix: wrapped json.loads in try/except, incremental per-PR checkpoints, --resume flag. Agents still produce reviews — token tracking remains a cosmetic gap.',
+            trigger: 'LLM response truncated mid-JSON; batch review silently kills all workers',
+            flow: ['security agent calls json.loads() on truncated LLM response', 'JSONDecodeError propagates uncaught from worker thread', 'ThreadPoolExecutor context manager kills remaining workers on exit', 'No output, no errors, no results file written', 'TokenBudget.used returns 0; token counter never wired to agents'],
+            outcome: 'Fix: wrapped json.loads in try/except, incremental per-PR checkpoints, --resume flag. Agents still produce reviews; token tracking remains a cosmetic gap.',
         },
         decisionLogic: {
             title: 'How confidence is computed',
@@ -89,9 +189,9 @@ const systems = [
             ],
         },
         decisions: [
-            { point: 'Why multi-agent?', tradeoff: '3× LLM cost, but enables cross-concern disagreement detection — a signal no single agent can produce.' },
+            { point: 'Why multi-agent?', tradeoff: '3× LLM cost, but enables cross-concern disagreement detection; a signal no single agent can produce.' },
             { point: 'Why hybrid scoring?', tradeoff: 'Rule-based findings get 0.9 weight, LLM gets 0.6. Prevents confidence inflation from speculative LLM output.' },
-            { point: 'Why async Celery?', tradeoff: 'GitHub webhooks timeout at 10s. Agent analysis takes 15–30s. Not a preference — a hard constraint.' },
+            { point: 'Why async Celery?', tradeoff: 'GitHub webhooks timeout at 10s. Agent analysis takes 15–30s. Not a preference; a hard constraint.' },
             { point: 'Why refinement loop?', tradeoff: 'Adds latency but reduces false positives; agents can revise findings after reviewing other agents\' output across 3 rounds.' },
         ],
         metrics: [
@@ -187,10 +287,10 @@ const systems = [
             ],
         },
         decisions: [
-            { point: 'Why transactional outbox?', tradeoff: 'Network failure between API commit and Celery dispatch silently loses tasks. Outbox commits task intent atomically with the DB write — at-least-once processing guaranteed.' },
-            { point: 'Why isotonic calibration?', tradeoff: 'Raw XGBoost probabilities are poorly calibrated (ECE 0.016). Isotonic regression on the validation set reduced ECE to 0.0036 — making probability thresholds directly actionable for risk pricing.' },
+            { point: 'Why transactional outbox?', tradeoff: 'Network failure between API commit and Celery dispatch silently loses tasks. Outbox commits task intent atomically with the DB write; at-least-once processing guaranteed.' },
+            { point: 'Why isotonic calibration?', tradeoff: 'Raw XGBoost probabilities are poorly calibrated (ECE 0.016). Isotonic regression on the validation set reduced ECE to 0.0036; making probability thresholds directly actionable for risk pricing.' },
             { point: 'Why heuristic fallback?', tradeoff: 'Under high drift or degraded provider data, ML scores become unreliable. Deterministic RULE_SET_V1 guarantees business continuity and a defensible audit trail even without ML.' },
-            { point: 'Why audit-derived explanations?', tradeoff: 'Recomputing SHAP after the fact could differ if the model or code changed. Storing explanations in the audit trail guarantees the explanation matches what actually executed.' },
+            { point: 'Why audit-derived explanations?', tradeoff: 'Recomputing SHAP after the fact could differ if the model or code changed. Storing explanations in the audit trail guarantees the explanation matches what executed.' },
         ],
         metrics: [
             { value: '0.976', label: 'AUC-ROC', detail: 'calibrated, 49K held-out loans' },
@@ -215,11 +315,11 @@ const systems = [
         supportSystems: {
             security: ['API key + RBAC auth', 'hash-chained JSONL audit trail + PII masking', 'signed Razorpay webhook verification', 'PCI-DSS / RBI / EU AI Act scoped out of PoC'],
             reliability: ['Redis-backed user/merchant profiles + return zsets', 'config-driven rules hot-reload from YAML', 'hand-weighted composite as always-on fallback', 'champion/challenger A/B harness (ml/)', 'Docker Compose hermetic stack · make verify hermetic reproduce'],
-            data: ['Redis (user history, merchant baselines, return velocity zsets)', 'synthetic DGP with hidden confounders — non-circular labels', '3-scenario Progressive Merchant Maturity (Basic / Enriched / Premium)', 'PSI drift monitoring on full feature surface (observability/)'],
+            data: ['Redis (user history, merchant baselines, return velocity zsets)', 'synthetic DGP with hidden confounders; non-circular labels', '3-scenario Progressive Merchant Maturity (Basic / Enriched / Premium)', 'PSI drift monitoring on full feature surface (observability/)'],
             observability: ['PR-AUC / ROC-AUC / precision / recall / F1 per scenario', 'ablation (LOFO retraining) + HalvingGridSearchCV tuning scripts', 'config-driven gate sweep + vertical cost sensitivity (docs/COST_MODEL.md)', 'live agent heartbeats: transaction · profile · reflection · human-review'],
         },
         failurePath: {
-            trigger: 'PSI drift report read 43.4 — a false alarm from a broken estimator masking real drift',
+            trigger: 'PSI drift report read 43.4; a false alarm from a broken estimator masking real drift',
             flow: [
                 'PSI estimator used 10 fixed bins on 14 discrete samples',
                 'zero-mass bins produced division by ~zero',
@@ -227,10 +327,10 @@ const systems = [
                 'fix: shared quantile edges + adaptive bin count max(3, n//5)',
                 'Laplace smoothing stabilizes zero-count bins',
             ],
-            outcome: 'Real drift case now reads 3.86 — credible and actionable; fix generalised to all feature-bucket comparisons across the observability layer.',
+            outcome: 'Real drift case now reads 3.86; credible and actionable; fix generalised to all feature-bucket comparisons across the observability layer.',
         },
         decisionLogic: {
-            title: 'How return risk is scored — and what the three stages mean',
+            title: 'How return risk is scored; and what the three stages mean',
             steps: [
                 { label: 'Feature Engine (7 signals)', detail: 'user_return_rate_30d/90d (dominant), txn_amount_risk (log-normalised AOV), txn_category_return_baseline (Redis zset), user_cod_refusal_rate, user_return_velocity_7d (burst), user_serial_returner_flag (>50% lifetime ≥3 orders)' },
                 { label: 'Rules Engine (8 rules)', detail: 'Config-driven YAML rules gate known patterns before ML; thresholds hot-reload per vertical; rules run first to catch deterministic high-risk signals cheaply' },
@@ -239,13 +339,13 @@ const systems = [
             ],
         },
         decisions: [
-            { point: 'Why XGBoost over pure rules?', tradeoff: 'The hand-weighted fallback reaches PR-AUC 0.7896 but at recall 0.194 — it misses most returns. Stage 1 XGBoost reaches 0.7991 PR-AUC at recall 0.812, +0.010 over the fallback and +0.10 over the best naive baseline, because it learns nonlinear feature interactions the rules cannot encode.' },
-            { point: 'Why three merchant-maturity scenarios?', tradeoff: 'Stage 1 is the honest conservative floor with high hidden-variance noise. Reporting only Stage 3 would be misleading. The three stages mirror real merchant data-maturity stages in Indian e-commerce; identical architecture isolates the data source as the only variable.' },
+            { point: 'Why XGBoost over pure rules?', tradeoff: 'The hand-weighted fallback reaches PR-AUC 0.7896 but at recall 0.194; it misses most returns. Stage 1 XGBoost reaches 0.7991 PR-AUC at recall 0.812, +0.010 over the fallback and +0.10 over the best naive baseline, because it learns nonlinear feature interactions the rules cannot encode.' },
+            { point: 'Why three merchant-maturity scenarios?', tradeoff: 'Stage 1 is the conservative floor with high hidden-variance noise. Reporting only Stage 3 would be misleading. The three stages mirror real merchant data-maturity stages in Indian e-commerce; identical architecture isolates the data source as the only variable.' },
             { point: 'Why the 0.50 review gate?', tradeoff: 'Gate sweep across 0.30–0.70 confirms 0.50–0.60 maximises net ₹/month for fashion. At 0.50: flag rate 49.9%, precision 0.644, recall 0.812, net ₹17.4L (ROI 34.5%). Low-return verticals (electronics, grocery) shift to 0.60–0.70 via per-vertical YAML config.' },
-            { point: 'Why a hand-weighted fallback?', tradeoff: 'An interpretable, always-available deterministic composite guarantees business continuity and a defensible audit trail when the model drifts or enriched feature data degrades — same primary/fallback pattern as ALICe.' },
+            { point: 'Why a hand-weighted fallback?', tradeoff: 'An interpretable, always-available deterministic composite guarantees business continuity and a defensible audit trail when the model drifts or enriched feature data degrades; same primary/fallback pattern as ALICe.' },
         ],
         metrics: [
-            { value: '0.7991', label: 'Stage 1 PR-AUC', detail: 'XGBoost, 2K hold-out, honest floor' },
+            { value: '0.7991', label: 'Stage 1 PR-AUC', detail: 'XGBoost, 2K hold-out, conservative floor' },
             { value: '₹17.4L', label: '/month saved', detail: 'Stage 1 · 0.50 gate · 10k fashion orders' },
             { value: '0.644 / 0.812', label: 'Precision / Recall', detail: 'Stage 1 at 0.50 review gate' },
             { value: '₹53.5L', label: '/month (Stage 3)', detail: 'electronics · premium instrumentation' },
@@ -287,7 +387,7 @@ const SupportSystems = ({ systems: s }) => (
 const FailurePath = ({ data }) => (
     <div className="sd-failure-path">
         <div className="sd-failure-path-header">
-            <span className="sd-failure-path-icon">!</span>
+            <span className="sd-failure-path-icon" aria-hidden="true">!</span>
             <span className="sd-failure-path-trigger">{data.trigger}</span>
         </div>
         <div className="sd-failure-flow">
@@ -350,19 +450,21 @@ const SystemCard = ({ system, onViewCaseStudy }) => {
     <div className={`sd-card ${expanded ? 'expanded' : ''}`}>
         <div className="sd-card-header">
             <div>
-                <div className="sd-card-name">{system.name}</div>
-                <div className="sd-card-tagline">{system.tagline}</div>
+                <h3 className="sd-card-name">{system.name}</h3>
+                <p className="sd-card-tagline">{system.tagline}</p>
             </div>
             <div className="sd-card-actions">
-                <a href={system.github} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`GitHub repository for ${system.name} system design`}>
-                    <Github size={14} /> GitHub
-                </a>
+                {system.github && (
+                    <a href={system.github} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`GitHub repository for ${system.name}`}>
+                        <Github size={14} aria-hidden="true" /> GitHub
+                    </a>
+                )}
                 {system.hasCaseStudy && (
                     <button
                         onClick={onViewCaseStudy}
                         className="project-link sd-case-btn"
                     >
-                        Case Study
+                        Read the case study
                     </button>
                 )}
                 <button
@@ -370,7 +472,7 @@ const SystemCard = ({ system, onViewCaseStudy }) => {
                     className="project-link sd-expand-btn"
                     aria-expanded={expanded}
                 >
-                    {expanded ? 'Hide Details' : 'Details'}
+                    {expanded ? 'Hide details' : 'Show details'}
                 </button>
             </div>
         </div>
@@ -407,7 +509,7 @@ const SystemCard = ({ system, onViewCaseStudy }) => {
 
             {/* 5. Engineering Decisions */}
             <div className="sd-section">
-                <div className="sd-section-label">Why This Design</div>
+                <div className="sd-section-label">Trade-offs</div>
                 <Decisions items={system.decisions} />
             </div>
                 </div>
@@ -421,21 +523,24 @@ const SystemCard = ({ system, onViewCaseStudy }) => {
 const SentinelOpsCaseStudyModal = ({ onClose }) => {
     React.useEffect(() => {
         document.body.style.overflow = 'hidden';
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
         return () => {
             document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKey);
         };
-    }, []);
+    }, [onClose]);
 
     return (
         <div className="sd-modal-overlay" onClick={onClose}>
-            <div className="sd-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="sd-modal-container" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                 <div className="sd-modal-header">
                     <div>
                         <div className="sd-modal-title">SentinelOps AI</div>
-                        <div className="sd-modal-subtitle">System Design Case Study</div>
+                        <div className="sd-modal-subtitle">Case study</div>
                     </div>
                     <button className="sd-modal-close-btn" onClick={onClose}>
-                        <X size={14} /> Close
+                        <X size={16} aria-hidden="true" /> Close
                     </button>
                 </div>
                 <div className="sd-modal-body">
@@ -775,19 +880,24 @@ const SentinelOpsCaseStudyModal = ({ onClose }) => {
 const DRISECaseStudyModal = ({ onClose }) => {
     React.useEffect(() => {
         document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = ''; };
-    }, []);
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [onClose]);
 
     return (
         <div className="sd-modal-overlay" onClick={onClose}>
-            <div className="sd-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="sd-modal-container" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                 <div className="sd-modal-header">
                     <div>
                         <div className="sd-modal-title">DRISE</div>
-                        <div className="sd-modal-subtitle">System Design Case Study</div>
+                        <div className="sd-modal-subtitle">Case study</div>
                     </div>
                     <button className="sd-modal-close-btn" onClick={onClose}>
-                        <X size={14} /> Close
+                        <X size={16} aria-hidden="true" /> Close
                     </button>
                 </div>
                 <div className="sd-modal-body">
@@ -927,25 +1037,30 @@ const DRISECaseStudyModal = ({ onClose }) => {
 const ALICeCaseStudyModal = ({ onClose }) => {
     React.useEffect(() => {
         document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = ''; };
-    }, []);
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [onClose]);
     return (
         <div className="sd-modal-overlay" onClick={onClose}>
-            <div className="sd-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="sd-modal-container" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                 <div className="sd-modal-header">
                     <div>
                         <div className="sd-modal-title">AuditLend Intelligence Core (ALICe)</div>
-                        <div className="sd-modal-subtitle">System Design Case Study</div>
+                        <div className="sd-modal-subtitle">Case study</div>
                     </div>
                     <button className="sd-modal-close-btn" onClick={onClose}>
-                        <X size={14} /> Close
+                        <X size={16} aria-hidden="true" /> Close
                     </button>
                 </div>
                 <div className="sd-modal-body">
                     <div>
                         <div className="sd-modal-section-title">Overview</div>
                         <div className="sd-modal-text">
-                            ALICe is an audit-grade credit decision engine trained on 1.3M Lending Club loans (2007–2018). A calibrated XGBoost model with isotonic regression achieves 0.976 AUC-ROC and 0.0036 ECE, reducing default rates from 15.1% (heuristic) to 2.3% (ML) while simultaneously increasing approvals — delivering a $68.3M simulated profit delta on 49,230 held-out loans. Every decision includes SHAP explainability, an immutable audit trail, and graceful degradation to a deterministic heuristic scorecard when ML confidence degrades.
+                            ALICe is an audit-grade credit decision engine trained on 1.3M Lending Club loans (2007–2018). A calibrated XGBoost model with isotonic regression achieves 0.976 AUC-ROC and 0.0036 ECE, reducing default rates from 15.1% (heuristic) to 2.3% (ML) while simultaneously increasing approvals; delivering a $68.3M simulated profit delta on 49,230 held-out loans. Every decision includes SHAP explainability, an immutable audit trail, and graceful degradation to a deterministic heuristic scorecard when ML confidence degrades.
                         </div>
                     </div>
                     <div>
@@ -1031,7 +1146,7 @@ const ALICeCaseStudyModal = ({ onClose }) => {
                         <div className="sd-modal-grid">
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Calibration</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>Raw XGBoost ECE: 0.0162. After isotonic regression on 2017 validation set: 0.0036 — a 78% reduction. Brier score improved from 0.0266 to 0.0253. AUC-ROC held at 0.9757 post-calibration.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>Raw XGBoost ECE: 0.0162. After isotonic regression on 2017 validation set: 0.0036; a 78% reduction. Brier score improved from 0.0266 to 0.0253. AUC-ROC held at 0.9757 post-calibration.</div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Business Impact</div>
@@ -1044,7 +1159,7 @@ const ALICeCaseStudyModal = ({ onClose }) => {
                         <div className="sd-modal-grid">
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why transactional outbox?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>A crash between the API commit and Celery dispatch silently loses the task. The outbox commits task intent atomically with the application row — the worker only processes tasks that are durably persisted, guaranteeing at-least-once delivery.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>A crash between the API commit and Celery dispatch silently loses the task. The outbox commits task intent atomically with the application row; the worker only processes tasks that are durably persisted, guaranteeing at-least-once delivery.</div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why isotonic calibration?</div>
@@ -1052,7 +1167,7 @@ const ALICeCaseStudyModal = ({ onClose }) => {
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why audit-derived explanations?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>Recomputing SHAP post-hoc could yield different values if the model or feature pipeline changed. Persisting SHAP values in the audit trail at decision time guarantees the explanation exactly matches what executed — a regulatory requirement, not just a nice-to-have.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>Recomputing SHAP post-hoc could yield different values if the model or feature pipeline changed. Persisting SHAP values in the audit trail at decision time guarantees the explanation exactly matches what executed; a regulatory requirement, not just a nice-to-have.</div>
                             </div>
                         </div>
                     </div>
@@ -1079,25 +1194,30 @@ const ALICeCaseStudyModal = ({ onClose }) => {
 const PayShieldCaseStudyModal = ({ onClose }) => {
     React.useEffect(() => {
         document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = ''; };
-    }, []);
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [onClose]);
     return (
         <div className="sd-modal-overlay" onClick={onClose}>
-            <div className="sd-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="sd-modal-container" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                 <div className="sd-modal-header">
                     <div>
                         <div className="sd-modal-title">PayShield</div>
-                        <div className="sd-modal-subtitle">System Design Case Study</div>
+                        <div className="sd-modal-subtitle">Case study</div>
                     </div>
                     <button className="sd-modal-close-btn" onClick={onClose}>
-                        <X size={14} /> Close
+                        <X size={16} aria-hidden="true" /> Close
                     </button>
                 </div>
                 <div className="sd-modal-body">
                     <div>
                         <div className="sd-modal-section-title">Overview</div>
                         <div className="sd-modal-text">
-                            PayShield is a return-risk scorer for Indian e-commerce. It scores every order before it ships — triggered by the Razorpay order.paid webhook — and routes each order to a tier (LOW → ship, MEDIUM → flag for review, HIGH → require prepaid). An offline XGBoost model reaches 0.8067 PR-AUC on a non-circular synthetic DGP with hidden confounders, and the config-driven 0.50 review gate saves a fashion merchant ₹17.5L/month on 10,000 orders. Honest prototype: a student PoC on Razorpay's infrastructure, not production software.
+                            PayShield is a return-risk scorer for Indian e-commerce. It scores every order before it ships (triggered by the Razorpay order.paid webhook) and routes each order to a tier (LOW → ship, MEDIUM → flag for review, HIGH → require prepaid). An offline XGBoost model reaches 0.8067 PR-AUC on a non-circular synthetic DGP with hidden confounders, and the config-driven 0.50 review gate saves a fashion merchant ₹17.5L/month on 10,000 orders. It is a student proof of concept on Razorpay's infrastructure, not production software.
                         </div>
                     </div>
                     <div>
@@ -1112,13 +1232,13 @@ const PayShieldCaseStudyModal = ({ onClose }) => {
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">XGBoost Primary + Fallback</div>
                                 <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>
-                                    200 trees, max_depth=3, lr=0.05, scale_pos_weight=1.5 — learns nonlinear interactions from noisy, incomplete signal (PR-AUC 0.8067). A transparent hand-weighted composite (PR-AUC 0.79) is the always-available, interpretable fallback when ML drifts or data degrades.
+                                    200 trees, max_depth=3, lr=0.05, scale_pos_weight=1.5; learns nonlinear interactions from noisy, incomplete signal (PR-AUC 0.8067). A transparent hand-weighted composite (PR-AUC 0.79) is the always-available, interpretable fallback when ML drifts or data degrades.
                                 </div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Cost-Driven Decision Gate</div>
                                 <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>
-                                    A wrong MEDIUM flag costs ₹200 of operator time (the order still ships); a wrong HIGH block costs ₹3,180 (lost order + CAC + churn) — review is ~16× cheaper than blocking. The gate optimizes precision at the review tier, and thresholds are config-driven per vertical (configs/return_risk_rules.yaml).
+                                    A wrong MEDIUM flag costs ₹200 of operator time (the order still ships); a wrong HIGH block costs ₹3,180 (lost order + CAC + churn); review is ~16× cheaper than blocking. The gate optimizes precision at the review tier, and thresholds are config-driven per vertical (configs/return_risk_rules.yaml).
                                 </div>
                             </div>
                         </div>
@@ -1179,7 +1299,7 @@ const PayShieldCaseStudyModal = ({ onClose }) => {
                         <div className="sd-modal-section-title">Data Flow (Scoring Lifecycle)</div>
                         <ul className="sd-modal-list">
                             <li><strong>Ingestion:</strong> Razorpay order.paid webhook fires POST /v1/return/score with API key auth. The scorer validates the order and pulls the user/merchant profile from Redis.</li>
-                            <li><strong>Feature Engine:</strong> 7 features are computed — return rates 30d/90d from Redis history, log-normalised amount risk, category baseline from lookup/zset, COD refusal rate, 7-day return velocity, and the serial-returner flag.</li>
+                            <li><strong>Feature Engine:</strong> 7 features are computed; return rates 30d/90d from Redis history, log-normalised amount risk, category baseline from lookup/zset, COD refusal rate, 7-day return velocity, and the serial-returner flag.</li>
                             <li><strong>Rules Engine:</strong> 8 YAML-configurable rules gate known patterns before ML; thresholds hot-reload without a restart.</li>
                             <li><strong>XGBoost Primary:</strong> 200 tuned trees produce a calibrated P(return), capturing nonlinear interactions between the noisy features. The hand-weighted composite serves as fallback.</li>
                             <li><strong>Cost-Driven Gate:</strong> The 0.50 gate maps scores to LOW (ship) / MEDIUM (flag for review, ₹200) / HIGH (require prepaid, ₹3,180). Thresholds are config-driven per vertical.</li>
@@ -1191,15 +1311,15 @@ const PayShieldCaseStudyModal = ({ onClose }) => {
                         <div className="sd-modal-grid">
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why XGBoost over rules?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>A hand-weighted scorer reaches 0.79 PR-AUC but at recall 0.19 — it misses most returns. XGBoost reaches 0.8067 PR-AUC at recall 0.774 because it learns nonlinear interactions the rules cannot encode.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>A hand-weighted scorer reaches 0.79 PR-AUC but at recall 0.19; it misses most returns. XGBoost reaches 0.8067 PR-AUC at recall 0.774 because it learns nonlinear interactions the rules cannot encode.</div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why cost-optimized gating?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>Review is ~16× cheaper than blocking (₹200 vs ₹3,180). The 0.50 gate maximizes net savings (₹17.5L/month, ROI 34.9%) rather than optimizing accuracy globally — a cost decision, not a contest.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>Review is ~16× cheaper than blocking (₹200 vs ₹3,180). The 0.50 gate maximizes net savings (₹17.5L/month, ROI 34.9%) rather than optimizing accuracy globally; a cost decision, not a contest.</div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why a hand-weighted fallback?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>An interpretable deterministic composite guarantees business continuity and a defensible audit trail when the model drifts or data degrades — the same primary/fallback split as the credit engine.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>An interpretable deterministic composite guarantees business continuity and a defensible audit trail when the model drifts or data degrades; the same primary/fallback split as the credit engine.</div>
                             </div>
                         </div>
                     </div>
@@ -1225,18 +1345,23 @@ const PayShieldCaseStudyModal = ({ onClose }) => {
 const PRGuardCaseStudyModal = ({ onClose }) => {
     React.useEffect(() => {
         document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = ''; };
-    }, []);
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [onClose]);
     return (
         <div className="sd-modal-overlay" onClick={onClose}>
-            <div className="sd-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="sd-modal-container" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
                 <div className="sd-modal-header">
                     <div>
                         <div className="sd-modal-title">PRGuard AI</div>
-                        <div className="sd-modal-subtitle">System Design Case Study</div>
+                        <div className="sd-modal-subtitle">Case study</div>
                     </div>
                     <button className="sd-modal-close-btn" onClick={onClose}>
-                        <X size={14} /> Close
+                        <X size={16} aria-hidden="true" /> Close
                     </button>
                 </div>
                 <div className="sd-modal-body">
@@ -1244,7 +1369,7 @@ const PRGuardCaseStudyModal = ({ onClose }) => {
                     <div>
                         <div className="sd-modal-section-title">Overview</div>
                         <div className="sd-modal-text">
-                            PRGuard AI is a production-grade, multi-agent pull request review system that analyzes PRs across style, logic, and security dimensions using a mix of rule-based detectors, tree-sitter AST parsing, and LLM reasoning. In a real-world evaluation against 50 CVE-fix PRs from python/cpython and nodejs/node, it achieved a 0.92 F1 score (0.92 precision, 0.92 recall). The system is built for production: async Celery task queues with retry, PostgreSQL audit logging, circuit breakers on LLM calls, Redis-backed token budgeting, HMAC webhook verification, replay protection, rate limiting, sandboxed repository cloning with LRU caching, and OpenTelemetry trace propagation.
+                            PRGuard AI is a multi-agent pull request review system that analyzes PRs across style, logic, and security dimensions using a mix of rule-based detectors, tree-sitter AST parsing, and LLM reasoning. In a real-world evaluation against 50 CVE-fix PRs from python/cpython and nodejs/node, it achieved a 0.92 F1 score (0.92 precision, 0.92 recall). The surrounding system: async Celery task queues with retry, PostgreSQL audit logging, circuit breakers on LLM calls, Redis-backed token budgeting, HMAC webhook verification, replay protection, rate limiting, sandboxed repository cloning with LRU caching, and OpenTelemetry trace propagation.
                         </div>
                     </div>
 
@@ -1379,7 +1504,7 @@ const PRGuardCaseStudyModal = ({ onClose }) => {
                     <div>
                         <div className="sd-modal-section-title">Production Incident: The Batch Review That Vanished</div>
                         <div className="sd-modal-text" style={{ marginBottom: '16px' }}>
-                            Running 40 PRs through the batch evaluator launched 4 parallel workers. Twenty minutes later — no output, no errors, no results file. The process had been silently killed with no crash log or traceback.
+                            Running 40 PRs through the batch evaluator launched 4 parallel workers. Twenty minutes later: no output, no errors, no results file. The process had been silently killed with no crash log or traceback.
                         </div>
                         <div className="sd-modal-grid">
                             <div className="sd-modal-grid-card">
@@ -1397,11 +1522,11 @@ const PRGuardCaseStudyModal = ({ onClose }) => {
                                 <div className="sd-modal-grid-card-title">The Fix That Held</div>
                                 <ul className="sd-modal-list" style={{ fontSize: '12.5px' }}>
                                     <li>Wrapped json.loads() in try/except that records the raw response for debugging instead of crashing</li>
-                                    <li>Incremental checkpoints — results saved after every completed PR instead of once at the end</li>
+                                    <li>Incremental checkpoints; results saved after every completed PR instead of once at the end</li>
                                     <li>Added --resume flag that skips already-completed PRs by reading the partial results file</li>
                                 </ul>
                                 <div className="sd-modal-text" style={{ fontSize: '12.5px', marginTop: '10px' }}>
-                                    The cosmetic gap: TokenBudget.used returned 0 for all 40 PRs. The batch runner's token_budget was never wired into the agents — each agent constructs its own LLMClient internally instead of forwarding the one passed in. Unfixed because it doesn't affect correctness.
+                                    The cosmetic gap: TokenBudget.used returned 0 for all 40 PRs. The batch runner's token_budget was never wired into the agents; each agent constructs its own LLMClient internally instead of forwarding the one passed in. Unfixed because it doesn't affect correctness.
                                 </div>
                             </div>
                         </div>
@@ -1413,7 +1538,7 @@ const PRGuardCaseStudyModal = ({ onClose }) => {
                         <div className="sd-modal-grid">
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why multi-agent?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>3× LLM cost, but enables cross-concern disagreement detection — a signal no single agent can produce. The arbitrator surfaces when one agent reports HIGH severity that another misses.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>3× LLM cost, but enables cross-concern disagreement detection; a signal no single agent can produce. The arbitrator surfaces when one agent reports HIGH severity that another misses.</div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why hybrid scoring?</div>
@@ -1421,7 +1546,7 @@ const PRGuardCaseStudyModal = ({ onClose }) => {
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why async Celery?</div>
-                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>GitHub webhooks time out at 10s while agent analysis takes 15–30s. Not a preference — a hard constraint. Dedicated queues and retry with exponential backoff guarantee delivery.</div>
+                                <div className="sd-modal-text" style={{ fontSize: '12.5px' }}>GitHub webhooks time out at 10s while agent analysis takes 15–30s. Not a preference; a hard constraint. Dedicated queues and retry with exponential backoff guarantee delivery.</div>
                             </div>
                             <div className="sd-modal-grid-card">
                                 <div className="sd-modal-grid-card-title">Why refinement loop?</div>
@@ -1476,11 +1601,16 @@ const PRGuardCaseStudyModal = ({ onClose }) => {
 /* ── Main SystemDesign Component ── */
 const SystemDesign = () => {
     const [selectedSystem, setSelectedSystem] = useState(null);
+    const close = useCallback(() => setSelectedSystem(null), []);
 
     return (
-        <section className="panel" id="system-design">
-            <h2 className="panel-heading">System Design</h2>
+        <section className="panel panel--page" id="system-design">
+            <h2 className="panel-heading">System design</h2>
             <div className="panel-content">
+                <p className="page-intro">
+                    The same projects drawn as systems: the request path, what happens when a part fails,
+                    and the trade-offs behind each choice. Five of them have a longer case study.
+                </p>
                 {systems.map((s) => (
                     <SystemCard
                         key={s.name}
@@ -1491,19 +1621,19 @@ const SystemDesign = () => {
             </div>
 
             {selectedSystem === 'SentinelOps AI' && (
-                <SentinelOpsCaseStudyModal onClose={() => setSelectedSystem(null)} />
+                <SentinelOpsCaseStudyModal onClose={close} />
             )}
             {selectedSystem === 'DRISE' && (
-                <DRISECaseStudyModal onClose={() => setSelectedSystem(null)} />
+                <DRISECaseStudyModal onClose={close} />
             )}
             {selectedSystem === 'AuditLend Intelligence Core (ALICe)' && (
-                <ALICeCaseStudyModal onClose={() => setSelectedSystem(null)} />
+                <ALICeCaseStudyModal onClose={close} />
             )}
             {selectedSystem === 'PayShield' && (
-                <PayShieldCaseStudyModal onClose={() => setSelectedSystem(null)} />
+                <PayShieldCaseStudyModal onClose={close} />
             )}
             {selectedSystem === 'PRGuard AI' && (
-                <PRGuardCaseStudyModal onClose={() => setSelectedSystem(null)} />
+                <PRGuardCaseStudyModal onClose={close} />
             )}
         </section>
     );
