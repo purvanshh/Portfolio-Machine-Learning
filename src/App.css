@@ -541,16 +541,8 @@
 }
 
 /* ============ Footer ============ */
-.footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 24px 0 32px;
-    margin-top: 40px;
-    border-top: 1px solid var(--line);
-    font-size: 14px;
-    color: var(--muted);
+.site-footer {
+    margin-top: 96px;
 }
 
 /* ============ Projects ============ */
@@ -1392,11 +1384,5 @@
     .sd-modal-body {
         padding-left: 20px;
         padding-right: 20px;
-    }
-
-    .footer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
     }
 }

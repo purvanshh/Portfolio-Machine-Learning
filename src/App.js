@@ -57,8 +57,8 @@ function App() {
             </div>
           )}
         </main>
-        <Footer />
       </div>
+      <Footer onSelect={selectTab} />
     </>
   );
 }
