@@ -5,17 +5,12 @@ const Education = () => {
         <section className="panel" id="education">
             <h2 className="panel-heading">Education</h2>
             <div className="panel-content">
-                <div className="content-card">
+                <article className="entry">
                     <div className="entry-header">
-                        <span className="entry-title">B.Sc. Computer Science - BITS Pilani</span>
-                        <span className="badge">Current</span>
+                        <h3 className="entry-title">B.Sc. Computer Science, BITS Pilani</h3>
+                        <p className="entry-meta">Through Scaler School of Technology · 2023 to 2027</p>
                     </div>
-                    <div className="entry-meta">
-                        <span>2023–2027</span>
-                        <span>·</span>
-                        <span>via Scaler School of Technology</span>
-                    </div>
-                </div>
+                </article>
             </div>
         </section>
     );

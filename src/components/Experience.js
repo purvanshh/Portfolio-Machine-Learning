@@ -5,34 +5,82 @@ const Experience = () => {
         <section className="panel" id="experience">
             <h2 className="panel-heading">Experience</h2>
             <div className="panel-content">
-                <div className="content-card">
+                <article className="entry">
                     <div className="entry-header">
-                        <span className="entry-title">Machine Learning Research Intern</span>
-                        <span className="badge">Current</span>
+                        <h3 className="entry-title">Machine learning research intern</h3>
+                        <p className="entry-meta">IIT Madras · Jan 2026 to now</p>
                     </div>
-                    <div className="entry-meta">
-                        <span>Jan 2026 – Present</span>
-                        <span>·</span>
-                        <span>IIT Madras (with ICAR–NRCB)</span>
+
+                    <div className="entry-part">
+                        <h4 className="entry-part-title">
+                            ARJUNA flight log analysis <span className="entry-part-status">Now</span>
+                        </h4>
+                        <p className="entry-summary">
+                            A tool that reads a drone's flight log and reports every fault code in the ARJUNA Flight
+                            Logging Standard v1.1, with what the drone was told, what it thought and what really
+                            happened.
+                        </p>
+                        <ul className="entry-list">
+                            <li>
+                                Rule checks for all 13 fault codes plus physics checks from the quadcopter model,
+                                returning in about a second with no AI.
+                            </li>
+                            <li>
+                                Built an independent height from a range sensor or integrated GPS climb rate, because
+                                a controller keeps its estimate on the setpoint even when the drone is elsewhere.
+                            </li>
+                            <li>
+                                Cross-checks that separate a real fault from a lookalike: wind against a weak motor,
+                                an impossible barometer reading, a compass disturbed by motor current.
+                            </li>
+                            <li>
+                                An AI agent that verifies each finding on the raw signals; a validator removes any
+                                number it did not get from a tool.
+                            </li>
+                            <li>
+                                Reproduces every expert label on the 188 real flights of the dataset, with 0 missed
+                                across 8 fault codes.
+                            </li>
+                            <li>
+                                Next: reading telemetry live during a flight and suggesting corrective and preventive
+                                actions so the pilot can finish the mission.
+                            </li>
+                        </ul>
                     </div>
-                    <ul className="experience-bullets">
-                        <li>
-                            Built crop health classification pipeline for drone imagery across multiple ICAR field sites - designed to generalize under seasonal variation, illumination shifts, and heterogeneous crop conditions
-                        </li>
-                        <li>
-                            Ran controlled ablation studies to isolate failure modes: measured individual impact of illumination normalization, augmentation strategies, and feature subsets on cross-site accuracy
-                        </li>
-                        <li>
-                            Implemented automated data quality validation - flagging mislabeled samples, corrupt captures, and annotation drift before they entered the training loop
-                        </li>
-                        <li>
-                            Separated in-distribution accuracy from cross-domain robustness in evaluation - different metrics for "does it work here" vs "will it transfer there"
-                        </li>
-                        <li>
-                            Set model confidence thresholds with ICAR agronomists tied to field-level action boundaries - predictions below threshold route to manual inspection, not automated decisions
-                        </li>
-                    </ul>
-                </div>
+
+                    <div className="entry-part">
+                        <h4 className="entry-part-title">
+                            Crop health from drone imagery, with ICAR–NRCB{' '}
+                            <span className="entry-part-status entry-part-status--done">Completed</span>
+                        </h4>
+                        <p className="entry-summary">
+                            Crop health classification across several ICAR field sites. The hard part was the model
+                            working at a site it hadn't seen, in a different season and different light.
+                        </p>
+                        <ul className="entry-list">
+                            <li>
+                                Built the classification pipeline to hold up under seasonal change, illumination
+                                shifts and mixed crop conditions.
+                            </li>
+                            <li>
+                                Ran ablations to separate the effect of illumination normalisation, augmentation and
+                                feature subsets on cross-site accuracy.
+                            </li>
+                            <li>
+                                Added data checks that caught mislabeled samples, corrupt captures and annotation
+                                drift before they reached training.
+                            </li>
+                            <li>
+                                Reported in-distribution accuracy and cross-site robustness as separate numbers:
+                                "does it work here" and "will it work there" are different questions.
+                            </li>
+                            <li>
+                                Set confidence thresholds with ICAR agronomists, tied to what happens in the field.
+                                Anything below the threshold went to a person for inspection.
+                            </li>
+                        </ul>
+                    </div>
+                </article>
             </div>
         </section>
     );
