@@ -1,5 +1,5 @@
 export { default as Hero } from './Hero';
-export { default as EngineeringThesis } from './EngineeringThesis';
+export { default as SelectedWork } from './SelectedWork';
 export { default as Experience } from './Experience';
 export { default as Proficiencies } from './Proficiencies';
 export { default as Education } from './Education';
@@ -7,4 +7,3 @@ export { default as Projects } from './Projects';
 export { default as SystemDesign } from './SystemDesign';
 export { default as Contact } from './Contact';
 export { default as Footer } from './Footer';
-export { default as ShaderAnimation } from './ShaderAnimation';
