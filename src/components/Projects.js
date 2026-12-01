@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Github, PlayCircle } from 'lucide-react';
+import { ChevronDown, Github, PlayCircle, ExternalLink } from 'lucide-react';
 
 const projects = [
     {
@@ -71,6 +71,7 @@ const projects = [
         ],
         github: "https://github.com/purvanshh/Nexora",
         demo: "https://youtu.be/v2cIXfSJesI",
+        liveUrl: "https://nexora-delta-red.vercel.app/",
         limitations: [
             "Works only against the bundled mock app",
             "Leave IDs are server-generated, so a leave POST that commits and then returns 500 can still duplicate on retry; the verifier fails if more than one matching record exists",
@@ -147,6 +148,7 @@ const projects = [
             'Async pipeline with retry/backoff, circuit breakers, token budgeting, <30s median review time per PR',
         ],
         github: 'https://github.com/purvanshh/PRGuard-AI',
+        liveUrl: 'https://frontend-chi-three-97.vercel.app/',
         limitations: [
             'Rule-based detectors are shallow; regex heuristics produce false positives on complex code (not a replacement for Semgrep/CodeQL)',
             'Multi-language support is uneven; AST parsing is Python-heavy; Go/TypeScript/Rust rely almost entirely on the LLM pass',
@@ -383,6 +385,17 @@ const ProjectCard = ({ project }) => {
                         >
                             <PlayCircle size={15} aria-hidden="true" />
                             Watch the demo
+                        </a>
+                    )}
+                    {project.liveUrl && (
+                        <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-link"
+                        >
+                        <ExternalLink size={15} aria-hidden="true" />
+                            Live demo
                         </a>
                     )}
                 </div>
