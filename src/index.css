@@ -1,67 +1,82 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+/* Palette dealt by tasteskill: white-mint-tiles. Type: Hanken Grotesk, IBM Plex Mono for figures and code names. */
+:root {
+  --bg: #ffffff;
+  --surface: #f3f3f3;
+  --ink: #232323;
+  --muted: #5c5c5c;
+  --line: #e2e2e2;
+  --line-strong: #cfcfcf;
+  --accent: #a1ffcb;
+  --accent-ink: #0d6b41;
+  --accent-line: #2fcf7a;
+  --warn: #a8431a;
+  --warn-bg: #fbefe9;
 
-* {
+  --font: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --wrap: 1120px;
+  --gutter: 40px;
+  --label-col: 220px;
+  --radius: 10px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-:root {
-  /* Background */
-  --bg-primary: #0B0D10;
-  --bg-card: #13161B;
-  --bg-card-hover: #161A20;
-  --border-color: #1F2933;
-
-  /* Text */
-  --text-primary: #FFFFFF;
-  --text-secondary: #D1D5DB;
-  --text-muted: #9CA3AF;
-  --text-dim: #A1A1AA;
-  --text-faint: #6B7280;
-
-  /* Accent */
-  --accent-bg: #3A2A1A;
-  --accent-text: #E7C38A;
-
-  /* Spacing */
-  --section-gap: 96px;
-  --title-gap: 64px;
-  --card-padding: 16px;
-
-  /* Grid */
-  --content-max-width: 1100px;
-  --left-col: 240px;
-}
-
 html {
-  background-color: #0B0D10;
-  scroll-behavior: smooth;
-  /* Match --bg-primary manually since :root vars might not apply to html in some resets */
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: transparent;
-  /* Changed from var(--bg-primary) to allow shader to show */
-  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 16px;
   line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle grid overlay */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
-  z-index: -1;
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
