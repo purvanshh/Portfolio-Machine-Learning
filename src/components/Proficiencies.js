@@ -2,7 +2,7 @@ import React from 'react';
 
 const proficiencyGroups = [
     {
-        title: 'ML / Modeling',
+        title: 'Modelling',
         items: [
             'Supervised classification',
             'Token classification',
@@ -17,7 +17,7 @@ const proficiencyGroups = [
         ],
     },
     {
-        title: 'Agentic AI / Orchestration',
+        title: 'Agents',
         items: [
             'LangGraph / stateful agents',
             'Multi-agent orchestration',
@@ -33,7 +33,7 @@ const proficiencyGroups = [
         ],
     },
     {
-        title: 'Systems / Backend',
+        title: 'Backend',
         items: [
             'Async task pipelines (Celery + Redis)',
             'Transactional outbox',
@@ -46,7 +46,7 @@ const proficiencyGroups = [
         ],
     },
     {
-        title: 'Tools / Infra',
+        title: 'Tools',
         items: [
             'Python',
             'PyTorch',
@@ -64,18 +64,18 @@ const proficiencyGroups = [
 
 const Proficiencies = () => {
     return (
-        <section className="panel" id="proficiencies">
-            <h2 className="panel-heading">Proficiencies</h2>
+        <section className="panel panel--page" id="skills">
+            <h2 className="panel-heading">Skills</h2>
             <div className="panel-content">
-                <div className="proficiency-grid">
+                <div className="skills-grid">
                     {proficiencyGroups.map((group) => (
-                        <div key={group.title} className="content-card proficiency-card">
-                            <div className="proficiency-title">{group.title}</div>
-                            <div className="skill-tags">
-                                {group.items.map((item, i) => (
-                                    <span key={i} className="skill-tag">{item}</span>
+                        <div key={group.title} className="skills-group">
+                            <h3 className="skills-title">{group.title}</h3>
+                            <ul className="skills-list">
+                                {group.items.map((item) => (
+                                    <li key={item}>{item}</li>
                                 ))}
-                            </div>
+                            </ul>
                         </div>
                     ))}
                 </div>
