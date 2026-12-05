@@ -13,6 +13,9 @@ import * as React from 'react';
  *   the URL hash, so the tab navigation can handle them.
  * - No default credit lines; pass `credits` to show any.
  *
+ * - `wordSlot` replaces the lettered wordmark with any node (the site passes
+ *   a FluidType canvas).
+ *
  * React is the only dependency. Icons are inline SVG. The wordmark is live
  * text in the page's own sans.
  */
@@ -189,6 +192,7 @@ const externalProps = (href) => (isExternal(href) ? { target: '_blank', rel: 'no
 export default function BeamWordmarkFooter({
     brand = 'Zephyr',
     wordmark,
+    wordSlot,
     company,
     year = new Date().getFullYear(),
     socials = [],
@@ -496,6 +500,9 @@ export default function BeamWordmarkFooter({
                 ))}
             </div>
 
+            {wordSlot ? (
+                <div className="bwf-word bwf-word--slot">{wordSlot}</div>
+            ) : (
             <div
                 ref={wordRef}
                 className="bwf-word"
@@ -519,6 +526,7 @@ export default function BeamWordmarkFooter({
                 </div>
                 <div className="bwf-foot" aria-hidden="true" />
             </div>
+            )}
         </footer>
     );
 }

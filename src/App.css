@@ -634,6 +634,41 @@
     margin-top: 96px;
 }
 
+/* The name at the foot of the footer, revealed by a liquid-glass cursor. */
+.site-footer .bwf-word--slot {
+    max-width: var(--bwf-wrap);
+    margin-inline: auto;
+    padding: 0 var(--bwf-gutter) clamp(24px, 4cqw, 56px);
+    box-sizing: border-box;
+}
+
+.fluid-type {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 1;
+    touch-action: pan-y;
+    font-family: var(--font);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+}
+
+.fluid-type-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.fluid-type-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
 /* ============ Projects ============ */
 .project-list {
     border-top: 1px solid var(--line);

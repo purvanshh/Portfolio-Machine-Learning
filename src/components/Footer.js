@@ -1,5 +1,6 @@
 import React from 'react';
 import BeamWordmarkFooter from './ui/BeamWordmarkFooter';
+import FluidType from './ui/FluidType';
 import { smoothScrollToTop } from '../lib/smoothScroll';
 
 const socials = [
@@ -34,6 +35,10 @@ const columns = [
     },
 ];
 
+// The glass behind the name: the site's mint for the cool streaks, a warm
+// amber for the others, so a stroke always runs through both.
+const glass = ['#0d6b41', '#a1ffcb', '#7a4a10', '#f2c46b'];
+
 function Footer({ onSelect }) {
     const handleLink = (_label, href) => {
         if (!href || !href.startsWith('#')) return;
@@ -49,6 +54,15 @@ function Footer({ onSelect }) {
             className="site-footer"
             brand="Purvansh Sahu"
             wordmark="Purvansh"
+            wordSlot={
+                <FluidType
+                    lines={['Purvansh']}
+                    colors={glass}
+                    outline="rgba(238,243,239,0.22)"
+                    fill={0.99}
+                    className="footer-fluid"
+                />
+            }
             socials={socials}
             credits={credits}
             columns={columns}
