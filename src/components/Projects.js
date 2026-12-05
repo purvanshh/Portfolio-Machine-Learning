@@ -87,6 +87,51 @@ const projects = [
         ],
     },
     {
+        name: 'Termer',
+        status: 'Live on Cloudflare Workers',
+        problem:
+            "A hiring test usually checks whether the fix worked, not how the engineer got there, so careful debugging, lucky guessing and pasting into a chatbot all look the same. Termer hands a candidate a broken simulated machine in their own terminal, from one curl command and with no account. A deterministic verifier checks the fix; then an LLM judge scores how they worked on six process dimensions, citing the exact commands behind every score, and a human makes every decision.",
+        approach: [
+            "The client is a plain bash script that runs on macOS's stock bash 3.2, with a PowerShell twin for Windows. Both are rendered from one config file, which also sets the pages, intake questions and role-specific links (/r/<role>)",
+            "Each session is a Durable Object running a deterministic world model: files, config bindings, services, HTTP and logs on a logical clock, with no randomness. Services read their config only when started, so editing a file and forgetting the restart is a real, visible mistake",
+            "The verifier behind submit checks outcomes (HTTP status, service state, file contents). It is never an LLM and never says which check failed",
+            "The judge turns the command log into facts, retrieves rubric clauses with BM25 (plus dense embeddings when available, fused with RRF), then asks Claude for a score, rationale and citations per dimension in a strict schema. Every citation has to point at a real command",
+            "Gates run after the judge. No passing submit means INCOMPLETE and no score, changing the system after the last submit caps the overall at 2, probing the grader caps root cause at 2, and an injection attempt goes to a human with no penalty",
+            "A daily improver measures judge–human agreement (quadratic-weighted κ), proposes rubric edits where it is weak and shadow-scores them on 10% of live sessions. A candidate rubric is promoted only if no dimension drops more than 0.05 and the overall gains at least 0.02",
+        ],
+        failureFix:
+            "The judge has to give the same scores for the same work, but current Claude models don't take a temperature, so re-scoring an unchanged session could change a candidate's numbers. Scores are now memoised on sha256(rubric hash + model + judge input): an unchanged trajectory under an unchanged rubric reuses the stored result, and a replay re-judges only when something really changed. A score whose citation doesn't point at a real command is replaced by the heuristic score and sent to a human.",
+        differentiators: [
+            "Time is recorded but never scored, and tool choice is never a signal: using the assistant is judged on how precise the prompts were and whether the answers were checked",
+            "The assistant sees the brief and the command list, never the machine or the answer, and the fault spec never leaves the server",
+            "Candidate text reaches the judge inside nonce-tagged blocks with instruction-like spans neutralised; injection attempts are shown to reviewers, never penalised automatically",
+            "Exactly-once commands: Each carries a sequence number, a retry replays the stored answer, and a dropped connection resumes from the last checkpoint",
+            "No containers or PTYs: It runs on Workers, Durable Objects and D1, and with no API key it runs fully deterministic (a scripted assistant and the heuristic judge)",
+            "Bring your own key: An optional Anthropic key is checked, kept encrypted in the session's Durable Object and deleted as soon as the session is scored",
+        ],
+        tech: 'JavaScript · Cloudflare Workers · Durable Objects · D1 · Claude (Haiku, Sonnet, Opus) · Bash · PowerShell · Next.js',
+        results: [
+            "89 tests pass, covering the world model, challenges, sessions, judge, gates, κ, Elo, the LLM client, script and server parity, and the bash client",
+            "All 5 built-in challenge templates are valid across 50 seeds each: broken at the start, solvable, deterministic and not fixed by restarting everything",
+            "The calibration harness holds every design anchor on all five templates (heuristic judge): a careful candidate scores 4.25–4.67, a speed demon 2.5–2.86, and a candidate who gives up gets INCOMPLETE",
+            "Live at termer.termer.workers.dev with a native Windows client; every finished session updates the challenge's and the candidate's Elo rating",
+        ],
+        github: 'https://github.com/purvanshh/Termer',
+        liveUrl: 'https://termer.termer.workers.dev/',
+        limitations: [
+            "The machine is simulated: A small command set (ls, cat, grep, ps, logs, curl, set, write, run, stop and a few more), not a real Linux shell",
+            "Five built-in challenges across three fault classes (network, process, config); concurrency and dependency faults are not covered yet",
+            "There is no golden set of human reviews yet, so judge–human κ has not been measured on real candidates",
+            "The live deployment has no Anthropic key of its own, so a session without a candidate's key uses the heuristic judge",
+        ],
+        futureImprovements: [
+            "Real Linux environments with PTY recording, so candidates work in a full shell",
+            "Concurrency and dependency fault classes",
+            "Collect human reviews into a golden set and pin the κ baseline that CI enforces",
+            "Watch external coding agents, so delegation to them can be judged the same way as ask",
+        ],
+    },
+    {
         name: 'SentinelOps AI',
         problem:
             'Automated incident reasoning systems often hallucinate under pressure, lack deterministic safety gates, and fail when primary APIs error. SRE operations require auditable reasoning and strict operator control.',
@@ -424,7 +469,7 @@ const Projects = () => {
             <h2 className="panel-heading">Projects</h2>
             <div className="panel-content">
                 <p className="page-intro">
-                    Eight systems, each with its numbers, the bug that taught me the most, and what it still
+                    Nine systems, each with its numbers, the bug that taught me the most, and what it still
                     can't do.
                 </p>
                 <div className="project-list">

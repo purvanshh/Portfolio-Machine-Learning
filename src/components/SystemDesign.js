@@ -103,6 +103,58 @@ const systems = [
         ],
     },
     {
+        name: 'Termer',
+        tagline: 'Terminal hiring tests that score how an engineer worked, not only whether the fix passed',
+        github: 'https://github.com/purvanshh/Termer',
+        pipeline: [
+            { label: 'curl | bash', sub: 'bash 3.2 or PowerShell client' },
+            { label: 'Session', sub: 'proof of work · rate limit · intake' },
+            { label: 'Simulated machine', sub: 'one Durable Object per session' },
+            { label: 'Verifier', sub: 'outcome checks, never an LLM' },
+            { label: 'Features', sub: 'facts from the command log' },
+            { label: 'Rubric retrieval', sub: 'BM25 + dense, fused with RRF' },
+            { label: 'Judge', sub: 'Claude, cited score per dimension', highlight: true },
+            { label: 'Gates', sub: 'G0–G4: caps and review' },
+            { label: 'Human review', sub: 'replay · override · label' },
+        ],
+        supportSystems: {
+            security: ['Fault spec never leaves the server', 'Candidate text in nonce-tagged blocks', 'Secrets redacted from ask prompts', 'Proof of work and per-network rate limits', 'Own key encrypted, deleted after scoring'],
+            reliability: ['Checkpoint after every command', 'Sequence numbers: exactly-once commands', 'Close saga steps retried with backoff', 'Circuit breaker per model tier'],
+            data: ['D1: sessions, command events, judge results, labels', 'Logical clock, no randomness', 'Sessions purged after 90 days'],
+            observability: ['Structured JSON logs (llm_call, saga_retry, …)', 'Judge version, rubric hash and cost on every score', 'Alert when overrides pass 15% over 30 days'],
+        },
+        failurePath: {
+            trigger: 'The judge model fails, or the session reaches its $0.50 cost cap',
+            flow: [
+                'The circuit breaker short-circuits that model tier',
+                'The heuristic judge scores from the log features, with citations',
+                'The session is marked JUDGE_UNAVAILABLE',
+                'It goes to the human review queue',
+            ],
+            outcome: 'The candidate is never blocked or left unscored, and a person checks the score before anyone acts on it.',
+        },
+        decisionLogic: {
+            title: 'How a session becomes a score',
+            steps: [
+                { label: 'A passing submit', detail: 'No passing submit means INCOMPLETE: no score and no LLM call (G0).' },
+                { label: 'Cited and faithful', detail: 'Each of the six dimensions is scored 1–5 with citations; a citation that does not point at a real command is replaced by the heuristic score and flagged.' },
+                { label: 'Caps', detail: 'A hint caps Exploration at 3, probing the grader caps Root cause at 2 (G2), and changing the system after the last submit caps the overall at 2 (G1).' },
+                { label: 'Review', detail: 'An injection attempt (G3), a borderline overall of 2.5–3.5, a 1 and a 5 in one session, a hint, a cap or low judge confidence (G4) sends the session to a human.' },
+            ],
+        },
+        decisions: [
+            { point: 'Why simulate the machine instead of running containers?', tradeoff: 'Same commands in, same output out, so sessions can be replayed, challenges validated five times over and judging memoised, all on Workers with no orchestrator. The cost is a small command set instead of a real Linux shell.' },
+            { point: 'Why is the verifier never an LLM?', tradeoff: 'Pass or fail decides whether anyone gets a score, so it has to be exact. It checks outcomes only and never says which check failed, so it cannot be probed; the price is writing outcome predicates for every challenge.' },
+            { point: 'Why does a human make every decision?', tradeoff: 'An LLM judge can be wrong and candidates are people. Termer never rejects anyone on its own, every review becomes calibration data, and a new rubric ships only when κ against those reviews improves.' },
+        ],
+        metrics: [
+            { value: '89', label: 'Tests passing', detail: 'world model to bash client' },
+            { value: '250 / 250', label: 'Seeded challenges', detail: '5 templates × 50 seeds, all valid' },
+            { value: '6', label: 'Process dimensions', detail: 'scored 1–5, each with citations' },
+            { value: '≤ 0.05', label: 'κ drop allowed', detail: 'per dimension, before a rubric ships' },
+        ],
+    },
+    {
         name: 'SentinelOps AI',
         tagline: 'Uncertainty-aware incident reasoning with LangGraph orchestration',
         github: 'https://github.com/purvanshh/SentinalOps',

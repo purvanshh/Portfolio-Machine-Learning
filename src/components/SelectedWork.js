@@ -14,6 +14,12 @@ const work = [
         figureNote: 'happy-path sample, not a rate',
     },
     {
+        name: 'Termer',
+        line: 'Terminal hiring tests on a simulated broken machine, scored on how the engineer worked, with every score citing a command.',
+        figure: '250 / 250',
+        figureNote: 'seeded challenges valid',
+    },
+    {
         name: 'DRISE',
         line: 'Pulls fields out of receipts and invoices with LayoutLMv3, then cleans them with rules instead of an LLM.',
         figure: '0.8576 F1',
