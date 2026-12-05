@@ -47,8 +47,11 @@
 /* ============ Header ============ */
 .site-header {
     --bar-h: 64px;
-    --tab-depth: 40px;
-    --tab-end: max(calc(var(--gutter) + 150px), calc(50% - var(--wrap) / 2 + var(--gutter) + 150px));
+    /* Set from TabNav to match the first Demos folder; these are the
+       1440px values, used until the script measures. */
+    --fold-k: 1.3118;
+    --tab-start: 391.5px;
+    --tab-depth: 44.6px;
     --header-bg: rgba(255, 255, 255, 0.94);
     position: sticky;
     top: 0;
@@ -56,35 +59,56 @@
     height: var(--bar-h);
 }
 
-/* Drawn in three pieces so the curve keeps its shape at every width: the tab
-   (bar height plus the depth), a fixed 140px S-curve, then the bar itself. */
-.header-shape {
+/* The shape in three pieces: the bar across the top, the tab hanging under
+   the name, and the S-curve between them. The curve is the folder's own tab
+   curve (52 x 34 folder units) scaled by the folder's scale, and it starts
+   where the first folder's tab curve starts, so the two line up. */
+.header-shape,
+.header-shadow {
     position: absolute;
     inset: 0 0 auto 0;
     height: calc(var(--bar-h) + var(--tab-depth));
-    z-index: -1;
     pointer-events: none;
 }
 
-.header-shape > span {
+.header-shape {
+    z-index: -1;
+}
+
+.header-shape > span,
+.header-shadow > span {
     position: absolute;
-    top: 0;
+}
+
+.header-shape > span {
     background: var(--header-bg);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
 
-.hs-tab {
+.site-header .hs-bar {
+    top: 0;
     left: 0;
-    width: var(--tab-end);
-    height: 100%;
+    right: 0;
+    height: var(--bar-h);
 }
 
-.hs-curve {
-    left: var(--tab-end);
-    width: 140px;
-    height: 100%;
-    clip-path: path('M0 0H140V64H118C88 64 82 104 40 104H0Z');
+/* 1px wider than its share so no hairline shows under the curve's edge. */
+.site-header .hs-tab {
+    top: var(--bar-h);
+    left: 0;
+    width: calc(var(--tab-start) + 1px);
+    height: var(--tab-depth);
+}
+
+.site-header .hs-curve {
+    top: var(--bar-h);
+    left: var(--tab-start);
+    width: 52px;
+    height: 34px;
+    transform-origin: 0 0;
+    transform: scale(var(--fold-k));
+    clip-path: path('M0 0H52C26 0 24 34 0 34Z');
 }
 
 /* The shadow layer: the same outline in solid colour, drawn below the glass
@@ -96,17 +120,11 @@
 }
 
 .header-shadow {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: calc(var(--bar-h) + var(--tab-depth));
     z-index: -2;
-    pointer-events: none;
     filter: url(#header-float);
 }
 
 .header-shadow > span {
-    position: absolute;
-    top: 0;
     background: #000;
 }
 
@@ -114,19 +132,6 @@
 .site-header:has(.mobile-menu.open) .header-shape,
 .site-header:has(.mobile-menu.open) .header-shadow {
     display: none;
-}
-
-@media (max-width: 600px) {
-    .site-header {
-        --tab-depth: 26px;
-        --tab-end: calc(var(--gutter) + 130px);
-    }
-}
-
-.hs-bar {
-    left: calc(var(--tab-end) + 140px);
-    right: 0;
-    height: var(--bar-h);
 }
 
 .tab-nav {

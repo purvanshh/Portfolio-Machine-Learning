@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Link2, X } from 'lucide-react';
 import GlassFolder from './ui/GlassFolder';
+import { folderWidth } from '../lib/folderGeometry';
 
 const base = process.env.PUBLIC_URL || '';
 
@@ -106,7 +107,7 @@ function useWidth(ref) {
 function DemoFolder({ demo, index, onPlay }) {
     const cellRef = useRef(null);
     const cell = useWidth(cellRef);
-    const width = Math.floor(Math.max(240, Math.min(504, (cell || 340) * 0.9)));
+    const width = folderWidth(cell || 340);
 
     const files = [
         {

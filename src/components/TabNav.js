@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FOLDER_UNITS, TAB_RISE, TAB_START, demoCellWidth, folderWidth } from '../lib/folderGeometry';
 
 export const tabs = [
     { id: 'about', label: 'About' },
@@ -9,8 +10,37 @@ export const tabs = [
     { id: 'contact', label: 'Contact' },
 ];
 
+/**
+ * Puts the header's curve over the first Demos folder's tab curve: works out
+ * that folder's width for this viewport, then where its tab starts and how
+ * deep it is, and hands those to the CSS.
+ */
+function useFolderAlignedCurve(ref) {
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const update = () => {
+            const root = getComputedStyle(document.documentElement);
+            const wrap = parseFloat(root.getPropertyValue('--wrap')) || 1120;
+            const gutter = parseFloat(root.getPropertyValue('--gutter')) || 40;
+            const page = document.documentElement.clientWidth;
+            const content = Math.min(page, wrap) - 2 * gutter;
+            const contentLeft = (page - Math.min(page, wrap)) / 2 + gutter;
+            const k = folderWidth(demoCellWidth(content, window.innerWidth)) / FOLDER_UNITS;
+            el.style.setProperty('--fold-k', k.toFixed(4));
+            el.style.setProperty('--tab-start', `${(contentLeft + TAB_START * k).toFixed(2)}px`);
+            el.style.setProperty('--tab-depth', `${(TAB_RISE * k).toFixed(2)}px`);
+        };
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, [ref]);
+}
+
 const TabNav = ({ activeTab, onSelect }) => {
     const [menuOpen, setMenuOpen] = useState(false);
+    const headerRef = useRef(null);
+    useFolderAlignedCurve(headerRef);
 
     useEffect(() => {
         document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -28,9 +58,10 @@ const TabNav = ({ activeTab, onSelect }) => {
     };
 
     return (
-        <header className="site-header">
+        <header className="site-header" ref={headerRef}>
             {/* The bar's shape: a tab under the name that hangs lower, then an
-                S-curve (the folder tab from the Demos page) up to the bar. */}
+                S-curve up to the bar. The curve is the Demos folder's own tab
+                curve, sized and placed to sit over the first folder's tab. */}
             {/* A soft shadow under the same outline, so the bar floats. Its own
                 layer, because a filter on the glass would stop the glass blurring
                 the page. The filter keeps only the shadow outside the shape. */}
