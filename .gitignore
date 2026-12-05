@@ -21,3 +21,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# original demo videos (web copies live in public/demos)
+/src/vids
