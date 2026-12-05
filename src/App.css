@@ -352,6 +352,14 @@
     padding: 112px 0 88px;
 }
 
+.hero-role {
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--accent-ink);
+    margin-bottom: 20px;
+}
+
 .hero-name {
     font-size: clamp(52px, 9vw, 112px);
     font-weight: 400;

@@ -3,11 +3,13 @@ import React from 'react';
 function Hero({ onSelect }) {
     return (
         <section className="hero" id="top">
+            <p className="hero-role">Agentic AI engineer, with the ML underneath</p>
             <h1 className="hero-name">Purvansh Sahu</h1>
             <p className="hero-lede">
-                I build machine learning systems, mostly the part after the model: calibrated
-                confidence, deterministic post-processing, fallbacks for when an API goes down, and
-                audit trails that show what actually ran.
+                I build AI agents that plan, call tools, ask before they write anything, and check
+                the result against the source. Underneath is the ML that keeps them honest:
+                calibrated confidence, deterministic post-processing, and fallbacks for when a
+                model or an API goes down.
             </p>
 
             <dl className="hero-facts">
