@@ -19,6 +19,7 @@ const columns = [
         links: [
             { label: 'About', href: '#about' },
             { label: 'Projects', href: '#projects' },
+            { label: 'Demos', href: '#demos' },
             { label: 'System design', href: '#system-design' },
             { label: 'Skills', href: '#skills' },
             { label: 'Contact', href: '#contact' },

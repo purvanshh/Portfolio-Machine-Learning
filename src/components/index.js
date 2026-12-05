@@ -7,3 +7,4 @@ export { default as Projects } from './Projects';
 export { default as SystemDesign } from './SystemDesign';
 export { default as Contact } from './Contact';
 export { default as Footer } from './Footer';
+export { default as Demos } from './Demos';

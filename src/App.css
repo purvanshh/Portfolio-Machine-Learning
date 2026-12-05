@@ -21,6 +21,8 @@
     max-width: var(--wrap);
     margin: 0 auto;
     padding: 0 var(--gutter);
+    /* an opened folder fans its sheets a little past the gutter on phones */
+    overflow-x: clip;
 }
 
 .tab-panels:focus {
@@ -44,12 +46,79 @@
 
 /* ============ Header ============ */
 .site-header {
+    --bar-h: 64px;
+    --tab-depth: 40px;
+    --tab-end: max(calc(var(--gutter) + 150px), calc(50% - var(--wrap) / 2 + var(--gutter) + 150px));
+    --header-bg: rgba(255, 255, 255, 0.94);
     position: sticky;
     top: 0;
     z-index: 800;
-    background: rgba(255, 255, 255, 0.94);
+    height: var(--bar-h);
+}
+
+/* Drawn in three pieces so the curve keeps its shape at every width: the tab
+   (bar height plus the depth), a fixed 140px S-curve, then the bar itself. */
+.header-shape {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: calc(var(--bar-h) + var(--tab-depth));
+    z-index: -1;
+    pointer-events: none;
+}
+
+.header-shape > span {
+    position: absolute;
+    top: 0;
+    background: var(--header-bg);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.hs-tab {
+    left: 0;
+    width: var(--tab-end);
+    height: 100%;
+    border-bottom: 1px solid var(--line);
+}
+
+.hs-curve {
+    left: var(--tab-end);
+    width: 140px;
+    height: 100%;
+    clip-path: path('M0 0H140V65H118C88 65 82 104 40 104H0Z');
+}
+
+.hs-curve svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.hs-curve path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* The full-screen menu covers the page, so the shape steps aside. */
+.site-header:has(.mobile-menu.open) .header-shape {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        --tab-depth: 26px;
+        --tab-end: calc(var(--gutter) + 130px);
+    }
+}
+
+.hs-bar {
+    left: calc(var(--tab-end) + 140px);
+    right: 0;
+    height: var(--bar-h);
     border-bottom: 1px solid var(--line);
 }
 
@@ -1343,7 +1412,7 @@
     }
 
     .panel--page {
-        padding-top: 48px;
+        padding-top: 64px;
     }
 
     .page-intro {
@@ -1384,5 +1453,271 @@
     .sd-modal-body {
         padding-left: 20px;
         padding-right: 20px;
+    }
+}
+
+/* ============ Demos ============ */
+.demo-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    row-gap: 120px;
+    padding-top: 40px;
+}
+
+.demo-cell {
+    min-width: 0;
+}
+
+/* Folders are 90% of their column: the right column sits on the right edge. */
+.demo-cell:nth-child(even) {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Two sheets: give the back one (the live site) room to show above the film. */
+.demo-folder.gf-root[data-open] {
+    --gf-lift: -146px;
+    --gf-stack: 46px;
+    --gf-spread: 44px;
+    --gf-fan: 3.5deg;
+}
+
+.demo-index {
+    list-style: none;
+    margin-top: 112px;
+    border-top: 1px solid var(--line);
+}
+
+.demo-index-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.demo-index-name {
+    font-weight: 600;
+}
+
+.demo-index-line {
+    color: var(--muted);
+}
+
+.demo-index-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.demo-index-links .text-link {
+    font-family: var(--mono);
+    font-size: 14px;
+}
+
+button.text-link {
+    border: 0;
+    background-color: transparent;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 15px;
+}
+
+.demo-index-links button.text-link {
+    font-family: var(--font);
+    font-size: 15px;
+}
+
+/* Film player */
+.demo-player {
+    width: min(1080px, calc(100vw - 48px));
+    max-width: none;
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: #0c0d0e;
+    color: #f2f3f2;
+    box-shadow: 0 40px 120px -20px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    animation: player-in 0.4s var(--ease);
+}
+
+.demo-player::backdrop {
+    background: rgba(8, 10, 9, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: fade-in 0.25s var(--ease);
+}
+
+@keyframes player-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+}
+
+.demo-player-inner {
+    display: flex;
+    flex-direction: column;
+}
+
+.demo-player-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 16px 16px 24px;
+}
+
+.demo-player-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.demo-player-sub {
+    font-size: 14px;
+    color: #9aa19c;
+}
+
+.demo-player-close {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease), transform 0.15s var(--ease);
+}
+
+.demo-player-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.demo-player-close:active {
+    transform: scale(0.94);
+}
+
+.demo-player-close:focus-visible,
+.demo-player .btn:focus-visible {
+    outline-color: var(--accent-line);
+}
+
+.demo-player-frame {
+    background: #000;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100vh - 220px);
+    display: flex;
+    justify-content: center;
+}
+
+.demo-player-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+.demo-player-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px 20px;
+}
+
+.demo-player .btn-primary {
+    background: var(--accent);
+    color: #062a18;
+}
+
+.demo-player .btn-primary:hover {
+    background: #8cf5ba;
+}
+
+.demo-player .btn-quiet {
+    background: transparent;
+    color: inherit;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.demo-player .btn-quiet:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.demo-player-host {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #7f8782;
+}
+
+@media (max-width: 860px) {
+    .demo-grid {
+        column-gap: 28px;
+        row-gap: 96px;
+    }
+
+    .demo-index-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        padding: 16px 0;
+    }
+
+    .demo-index-links {
+        flex-wrap: wrap;
+        gap: 0 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .demo-grid {
+        grid-template-columns: 1fr;
+        row-gap: 88px;
+    }
+
+    .demo-cell:nth-child(even) {
+        display: block;
+    }
+
+    .demo-folder.gf-root[data-open] {
+        --gf-spread: 22px;
+        --gf-fan: 2.5deg;
+    }
+}
+
+@media (max-width: 600px) {
+    .demo-player {
+        width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .demo-player-head {
+        padding-left: 20px;
+    }
+
+    .demo-player-actions {
+        padding: 16px 20px 24px;
+    }
+
+    .demo-player-actions .btn {
+        width: 100%;
+    }
+
+    .demo-player-host {
+        margin-left: 0;
     }
 }

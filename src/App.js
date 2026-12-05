@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import './App.css';
 import {
   Hero,
@@ -7,20 +7,60 @@ import {
   Proficiencies,
   Education,
   Projects,
+  Demos,
   SystemDesign,
   Contact,
   Footer,
 } from './components';
-import TabNav from './components/TabNav';
+import TabNav, { tabs } from './components/TabNav';
+import { demos } from './components/Demos';
 import { smoothScrollToTop } from './lib/smoothScroll';
 
+// The address bar carries the tab, so a page can be shared directly:
+// #projects, #demos, or #demos/nexora to open a film straight away.
+function readHash() {
+  const [tab, sub] = window.location.hash.replace(/^#\/?/, '').split('/');
+  const known = tabs.some((t) => t.id === tab);
+  return {
+    tab: known ? tab : 'about',
+    film: known && tab === 'demos' && demos.some((d) => d.id === sub) ? sub : null,
+  };
+}
+
+function writeHash(tab, film) {
+  const { pathname, search } = window.location;
+  const hash = tab === 'about' ? '' : `#${tab}${film ? `/${film}` : ''}`;
+  if (hash !== window.location.hash) {
+    window.history.replaceState(null, '', `${pathname}${search}${hash}`);
+  }
+}
+
 function App() {
-  const [activeTab, setActiveTab] = useState('about');
+  const [{ tab: activeTab, film }, setRoute] = useState(readHash);
+
+  useEffect(() => {
+    const onHash = () => {
+      // In-page anchors such as the skip link (#main) are not routes.
+      const raw = window.location.hash.replace(/^#\/?/, '').split('/')[0];
+      if (raw && !tabs.some((t) => t.id === raw)) return;
+      setRoute(readHash());
+      smoothScrollToTop(500);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    writeHash(activeTab, film);
+  }, [activeTab, film]);
 
   const selectTab = useCallback((id) => {
-    setActiveTab(id);
+    setRoute({ tab: id, film: null });
     smoothScrollToTop(500);
   }, []);
+
+  const playFilm = useCallback((id) => setRoute({ tab: 'demos', film: id }), []);
+  const closeFilm = useCallback(() => setRoute({ tab: 'demos', film: null }), []);
 
   return (
     <>
@@ -39,6 +79,11 @@ function App() {
           {activeTab === 'projects' && (
             <div className="tab-panel" key="projects">
               <Projects />
+            </div>
+          )}
+          {activeTab === 'demos' && (
+            <div className="tab-panel" key="demos">
+              <Demos playing={film} onPlay={playFilm} onClose={closeFilm} />
             </div>
           )}
           {activeTab === 'system-design' && (

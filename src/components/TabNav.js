@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 
-const tabs = [
+export const tabs = [
     { id: 'about', label: 'About' },
     { id: 'projects', label: 'Projects' },
+    { id: 'demos', label: 'Demos' },
     { id: 'system-design', label: 'System design' },
     { id: 'skills', label: 'Skills' },
     { id: 'contact', label: 'Contact' },
@@ -28,6 +29,17 @@ const TabNav = ({ activeTab, onSelect }) => {
 
     return (
         <header className="site-header">
+            {/* The bar's shape: a tab under the name that hangs lower, then an
+                S-curve (the folder tab from the Demos page) up to the bar. */}
+            <div className="header-shape" aria-hidden="true">
+                <span className="hs-tab" />
+                <span className="hs-curve">
+                    <svg viewBox="0 0 140 104" preserveAspectRatio="none">
+                        <path d="M0 103.5H40C82 103.5 88 64.5 118 64.5H140" />
+                    </svg>
+                </span>
+                <span className="hs-bar" />
+            </div>
             <nav className="tab-nav" aria-label="Primary">
                 <button className="tab-nav-brand" onClick={() => choose('about')}>
                     Purvansh Sahu
