@@ -5,7 +5,7 @@ import { smoothScrollToTop } from '../lib/smoothScroll';
 const socials = [
     { label: 'Email', href: 'mailto:purvanshhsahu@gmail.com', icon: 'email' },
     { label: 'GitHub', href: 'https://github.com/purvanshh', icon: 'github' },
-    { label: 'LinkedIn', href: 'https://linkedin.com/in/purvansh-sahu-25b24228a', icon: 'linkedin' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/purvansh-sahu/', icon: 'linkedin' },
 ];
 
 const credits = [

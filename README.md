@@ -79,7 +79,7 @@ src/
 ## Contact
 
 - GitHub: [@purvanshh](https://github.com/purvanshh)
-- LinkedIn: [Purvansh Sahu](https://www.linkedin.com/in/purvansh-sahu-25b24228a)
+- LinkedIn: [Purvansh Sahu](https://www.linkedin.com/in/purvansh-sahu/)
 - Email: purvanshhsahu@gmail.com
 
 ## License

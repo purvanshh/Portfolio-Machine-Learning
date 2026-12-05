@@ -3,7 +3,7 @@ import React from 'react';
 const contactLinks = [
     { label: 'Email', value: 'purvanshhsahu@gmail.com', url: 'mailto:purvanshhsahu@gmail.com' },
     { label: 'GitHub', value: 'github.com/purvanshh', url: 'https://github.com/purvanshh', external: true },
-    { label: 'LinkedIn', value: 'linkedin.com/in/purvansh-sahu-25b24228a', url: 'https://linkedin.com/in/purvansh-sahu-25b24228a', external: true },
+    { label: 'LinkedIn', value: 'linkedin.com/in/purvansh-sahu', url: 'https://www.linkedin.com/in/purvansh-sahu/', external: true },
     { label: 'Frontend work', value: 'purvansh-sahu.vercel.app', url: 'https://purvansh-sahu.vercel.app/', external: true },
 ];
 
