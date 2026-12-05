@@ -3,90 +3,6 @@ import { ChevronDown, Github, PlayCircle, ExternalLink } from 'lucide-react';
 
 const projects = [
     {
-        name: "ARJUNA flight log analysis",
-        status: "IIT Madras internship · in progress",
-        problem:
-            "A drone's flight log holds the reason a flight went wrong, but reading it means lining up setpoints, estimator output and raw sensors by hand. Worse, a controller holds its estimate on the setpoint, so “setpoint minus estimate” looks fine even when the drone is somewhere else. ARJUNA reads a log and reports every fault code, plus what the drone was told, what it thought and what really happened.",
-        approach: [
-            "Imports ULog with pyulog, verifies the hash chain, refuses unknown schema versions, frames or profiles, and keeps one timeline where missing data is NaN, never 0, and gaps are never filled",
-            "Rule checks for all 13 fault codes in the ARJUNA Flight Logging Standard v1.1, plus physics checks from the quadcopter model (hover balance, thrust residual, per-motor efficiency fit). These return in about a second with no AI",
-            "Cross-checks that tell a real fault from a lookalike: wind against a weak motor, a barometer reading a pressure that is impossible at that height, a compass disturbed by motor current",
-            "Any CSV is converted to a standard v1.1 .ulg first (time, angle and gyro units, g vs m/s² and the FRD→FLU frame flip are inferred and written down; columns that cannot be mapped are dropped and listed, never guessed), then goes through the same pipeline as a native log",
-            "An AI agent then investigates with code tools (signal stats, period comparison, frequency, correlation, motor outputs, what changed first before an event) and answers the pilot's “what I saw” report",
-        ],
-        failureFix:
-            "On reference flight 144832, setpoint minus estimate looked fine, because the controller kept its estimate on the 1.50 m setpoint wherever the drone actually was. The tracking module now builds an independent height (a range sensor, or GPS climb rate integrated from the ground, corrected for GPS delay, with an uncertainty) and compares all three. On 144832 the drone was told 1.50 m and really flew at about 0.55 m, and the same flight as CSV and as ULog must give that same answer.",
-        differentiators: [
-            "Told, thought, really: height and path are shown as the setpoint, the estimator's belief and a measurement the estimator did not produce, on one scale",
-            "A height finding is raised only when the whole chain holds (a steady setpoint, height anchored on the ground at both ends, GPS at 8 Hz or faster, a mismatch above the largest of 0.3 m, three times the uncertainty and 25% of the setpoint). Otherwise the report says why it could not check",
-            "The agent cannot submit until it has examined every finding; a validator then removes any sentence whose numbers do not trace to a tool result, any safety verdict and any cause stated as certain",
-            "Each check runs on its own: if one fails on an unusual log, the rest still run and the coverage table lists it as “could not run”",
-            "GPS coordinates and engineer labels are never sent to the AI, and an investigation only runs with consent per flight",
-        ],
-        tech: "Python · pyulog · NumPy · FastAPI · Next.js · OpenAI (gpt-5.4-mini) · Hugging Face Spaces · Vercel",
-        results: [
-            "Reproduces every expert label on the 188 real flights of the 263-flight dataset (0 missed across 8 fault codes) and classifies every flight the same way as the manual triage (flight, bench test, ground only)",
-            "The motor efficiency fit recovers a simulated 20%-weak motor to within 1%",
-            "The descent detector flags 8 flights, each a fall while the autopilot commanded a climb or a hold; 7 of the 8 also carry a MOTOR_ESC label",
-            "Cross-checks ran over 187 flights without an error; 126 read about half the real barometric pressure, all on the same board, which points at an MS5607 read as an MS5611",
-        ],
-        limitations: [
-            "The dataset is converted ArduPilot data at 10–25 Hz; the motor efficiency fit needs body rates and motor outputs at 100 Hz or more, so on these logs it says why it did not run",
-            "Most dataset flights have 5 Hz GPS, so their independent height is shown but not judged",
-            "The wind and motor-by-heading checks need headings at least 60–90° apart; otherwise they say they cannot tell wind from an airframe cause",
-            "The label comparison was made before the cross-checks were added and has not been repeated since",
-            "The ARJUNA guide asks for an offline-first assistant; this deployment uses a cloud model and sends only tool results",
-        ],
-        futureImprovements: [
-            "Read telemetry live during the flight instead of after landing, running the same checks on a rolling window",
-            "Turn findings into corrective actions while the mission is still running (for example, hold and turn slowly when a motor imbalance may be wind) so the pilot can finish the mission",
-            "Give preventive checks before the next flight from the history of a board's logs",
-            "Run the assistant offline on the ground station, and check RSA signatures once a board public key is configured",
-        ],
-    },
-    {
-        name: "Nexora",
-        problem:
-            "An office task like “log the latest Acme Corp invoice” looks simple until an agent picks the wrong sender, repeats a write that already landed, or reports a success it never checked. Nexora is a narrow prototype that does a few of these tasks end to end against a local mock company (mail, finance, HR): it plans, runs real tools, asks before writes, and checks the outcome itself.",
-        approach: [
-            "A hand-written ReAct loop (gpt-4o-mini, temperature 0) over a REST API client, a Playwright browser, a sandboxed file tool and an ask_user tool",
-            "Every POST, PUT, PATCH or DELETE pauses with the exact JSON payload for approve or reject; an ambiguous request (zero or several matching senders, missing fields) gets a free-text clarifying question",
-            "HTTP 5xx and connection errors retry; 4xx validation errors do not, because the planner has to fix the request. When retries run out, the user picks retry, skip or abort",
-            "A separate verifier re-derives the expected values from the source APIs, confirms the system state with its own query and rejects out-of-scope writes. It never reads the agent's summary",
-        ],
-        failureFix:
-            "The first leave-write batch passed 0 of 10. The agent had made the right POST every time, but the verifier built its expectations from facts the agent was meant to save with remember, and the model skipped that step. The verifier now parses its expectations from the task text only; I removed an interim fallback that trusted the agent's own POST body (it would only catch server mangling, not a wrong write) and added a wrong-date negative test. The next batch passed 10 of 10.",
-        differentiators: [
-            "Client-side invoice_id: an ambiguous 500 on an invoice POST is recovered through a 409 and a matching GET, not a duplicate write",
-            "Summaries come from fixed templates with the source and target records embedded as JSON, so the model never writes an amount",
-            "The seed mail holds an older Acme invoice, a malformed reminder and an “Acme Corporation” decoy, so “latest Acme Corp” is not trivial",
-            "No LangChain, CrewAI or LangGraph: the loop is plain Python in agent/loop.py, so every step can be read and explained",
-        ],
-        tech: "Python · OpenAI (gpt-4o-mini) · FastAPI · Playwright · httpx · Pydantic v2 · Typer · pytest · Streamlit",
-        results: [
-            "10 of 10 passes on the primary invoice task and 10 of 10 on the leave write (4 Oct 2026, auto-approve, happy path only)",
-            "That is a sample, not a reliability figure: at temperature 0 the runs are close to deterministic, and even ten independent passes only support a true rate above roughly 69% at 95% confidence",
-            "Checked-in traces for a clean run, a chaos run (HTTP 500, retry, then 201) and a payslip lookup that reuses the same loop with no writes",
-            "Tests cover sandboxing, chaos retries, write approval, idempotent invoice recovery, leave uniqueness, verifier scope, both end-to-end flows and the escalation abort",
-        ],
-        github: "https://github.com/purvanshh/Nexora",
-        demo: "https://youtu.be/v2cIXfSJesI",
-        liveUrl: "https://nexora-delta-red.vercel.app/",
-        limitations: [
-            "Works only against the bundled mock app",
-            "Leave IDs are server-generated, so a leave POST that commits and then returns 500 can still duplicate on retry; the verifier fails if more than one matching record exists",
-            "Retry and escalation are still coupled for permanent 500s (retry N times, then ask)",
-            "The verifier's deep checks are per-task templates (invoice, payslip, leave); unknown tasks fail closed",
-            "Browser confirmation is secondary and the model sometimes skips it",
-        ],
-        futureImprovements: [
-            "Idempotency keys on every write endpoint, not only invoices",
-            "Separate policies for transient and persistent failures before retrying",
-            "Generic verifier hooks so a new write task needs less hand-written Python",
-            "Read-only Gmail and Slack connectors over OAuth, and a live step playback UI",
-        ],
-    },
-    {
         name: 'Termer',
         status: 'Live on Cloudflare Workers',
         problem:
@@ -117,7 +33,8 @@ const projects = [
             "Live at termer.termer.workers.dev with a native Windows client; every finished session updates the challenge's and the candidate's Elo rating",
         ],
         github: 'https://github.com/purvanshh/Termer',
-        liveUrl: 'https://termer.termer.workers.dev/',
+        film: 'termer',
+        liveUrl: 'https://web-pearl-xi-eg8cmnz2ay.vercel.app/',
         limitations: [
             "The machine is simulated: A small command set (ls, cat, grep, ps, logs, curl, set, write, run, stop and a few more), not a real Linux shell",
             "Five built-in challenges across three fault classes (network, process, config); concurrency and dependency faults are not covered yet",
@@ -129,6 +46,135 @@ const projects = [
             "Concurrency and dependency fault classes",
             "Collect human reviews into a golden set and pin the κ baseline that CI enforces",
             "Watch external coding agents, so delegation to them can be judged the same way as ask",
+        ],
+    },
+    {
+        name: "Nexora",
+        problem:
+            "An office task like “log the latest Acme Corp invoice” looks simple until an agent picks the wrong sender, repeats a write that already landed, or reports a success it never checked. Nexora is a narrow prototype that does a few of these tasks end to end against a local mock company (mail, finance, HR): it plans, runs real tools, asks before writes, and checks the outcome itself.",
+        approach: [
+            "A hand-written ReAct loop (gpt-4o-mini, temperature 0) over a REST API client, a Playwright browser, a sandboxed file tool and an ask_user tool",
+            "Every POST, PUT, PATCH or DELETE pauses with the exact JSON payload for approve or reject; an ambiguous request (zero or several matching senders, missing fields) gets a free-text clarifying question",
+            "HTTP 5xx and connection errors retry; 4xx validation errors do not, because the planner has to fix the request. When retries run out, the user picks retry, skip or abort",
+            "A separate verifier re-derives the expected values from the source APIs, confirms the system state with its own query and rejects out-of-scope writes. It never reads the agent's summary",
+        ],
+        failureFix:
+            "The first leave-write batch passed 0 of 10. The agent had made the right POST every time, but the verifier built its expectations from facts the agent was meant to save with remember, and the model skipped that step. The verifier now parses its expectations from the task text only; I removed an interim fallback that trusted the agent's own POST body (it would only catch server mangling, not a wrong write) and added a wrong-date negative test. The next batch passed 10 of 10.",
+        differentiators: [
+            "Client-side invoice_id: an ambiguous 500 on an invoice POST is recovered through a 409 and a matching GET, not a duplicate write",
+            "Summaries come from fixed templates with the source and target records embedded as JSON, so the model never writes an amount",
+            "The seed mail holds an older Acme invoice, a malformed reminder and an “Acme Corporation” decoy, so “latest Acme Corp” is not trivial",
+            "No LangChain, CrewAI or LangGraph: the loop is plain Python in agent/loop.py, so every step can be read and explained",
+        ],
+        tech: "Python · OpenAI (gpt-4o-mini) · FastAPI · Playwright · httpx · Pydantic v2 · Typer · pytest · Streamlit",
+        results: [
+            "10 of 10 passes on the primary invoice task and 10 of 10 on the leave write (4 Oct 2026, auto-approve, happy path only)",
+            "That is a sample, not a reliability figure: at temperature 0 the runs are close to deterministic, and even ten independent passes only support a true rate above roughly 69% at 95% confidence",
+            "Checked-in traces for a clean run, a chaos run (HTTP 500, retry, then 201) and a payslip lookup that reuses the same loop with no writes",
+            "Tests cover sandboxing, chaos retries, write approval, idempotent invoice recovery, leave uniqueness, verifier scope, both end-to-end flows and the escalation abort",
+        ],
+        github: "https://github.com/purvanshh/Nexora",
+        film: 'nexora',
+        liveUrl: "https://nexora-delta-red.vercel.app/",
+        limitations: [
+            "Works only against the bundled mock app",
+            "Leave IDs are server-generated, so a leave POST that commits and then returns 500 can still duplicate on retry; the verifier fails if more than one matching record exists",
+            "Retry and escalation are still coupled for permanent 500s (retry N times, then ask)",
+            "The verifier's deep checks are per-task templates (invoice, payslip, leave); unknown tasks fail closed",
+            "Browser confirmation is secondary and the model sometimes skips it",
+        ],
+        futureImprovements: [
+            "Idempotency keys on every write endpoint, not only invoices",
+            "Separate policies for transient and persistent failures before retrying",
+            "Generic verifier hooks so a new write task needs less hand-written Python",
+            "Read-only Gmail and Slack connectors over OAuth, and a live step playback UI",
+        ],
+    },
+    {
+        name: 'PRGuard AI',
+        problem:
+            'Code review is a bottleneck: it consumes senior developer hours, slows delivery, and vulnerabilities slip through when reviews are rushed. Automated linters catch syntax errors; human reviewers miss security flaws under fatigue. Neither produces structured confidence scores for findings.',
+        approach: [
+            'Three parallel Celery agents (Style, Logic, Security) on dedicated queues; each combines deterministic rule checks with LLM reasoning and runs in under 5 minutes with autoretry/backoff',
+            'Style agent retrieves semantically similar code from ChromaDB for project-specific conventions; Logic agent feeds tree-sitter AST summaries (Python/Go/TypeScript/Rust) to the LLM; Security agent runs regex + security-prompted LLM detection',
+            'Refinement loop (rounds 1–3) with a Coordinator agent and a Confidence Arbitrator that assigns weighted scores (rule_based: 0.9, llm_reasoning: 0.6, inferred: 0.3) and detects cross-concern disagreements',
+            'Full webhook security pipeline: HMAC-SHA256 verification, replay protection (Redis, 5-min TTL), timestamp validation, per-repo/IP rate limiting, sandboxed repo clones with LRU-evicted caching',
+        ],
+        failureFix:
+            'The batch review script silently killed all 4 workers when a single thread hit a JSONDecodeError from a truncated LLM response. The fix: wrapped json.loads() in try/except to record raw responses instead of crashing, switched from end-of-batch writes to per-PR incremental checkpoints, and added a --resume flag that skips completed PRs by reading the partial results file.',
+        differentiators: [
+            'Disagreement detection; flags when one agent reports high-severity findings that another does not',
+            'Hybrid confidence scoring prevents inflation from speculative LLM output',
+            'Webhook security: HMAC, replay protection, rate limiting, sandboxed clones, payload size limits',
+            'Structured JSON logging with OpenTelemetry trace propagation, Prometheus metrics, WebSocket live streaming',
+        ],
+        tech: 'Python · FastAPI · Celery · Redis · ChromaDB · tree-sitter · DeepSeek API · PostgreSQL · Docker',
+        results: [
+            '0.92 F1 (0.92 precision, 0.92 recall) on 50 real-world CVE-fix PRs from python/cpython and nodejs/node',
+            '0.82 F1 on synthetic benchmark of 200 fixture PRs (CI/regression gate)',
+            'Catches command injection, SQL injection, hardcoded secrets, bare excepts, off-by-one errors across 288 test cases at 77% coverage',
+            'Async pipeline with retry/backoff, circuit breakers, token budgeting, <30s median review time per PR',
+        ],
+        github: 'https://github.com/purvanshh/PRGuard-AI',
+        film: 'prguard',
+        liveUrl: 'https://frontend-chi-three-97.vercel.app/',
+        limitations: [
+            'Rule-based detectors are shallow; regex heuristics produce false positives on complex code (not a replacement for Semgrep/CodeQL)',
+            'Multi-language support is uneven; AST parsing is Python-heavy; Go/TypeScript/Rust rely almost entirely on the LLM pass',
+            'No incremental analysis; every PR is fully re-analysed without diff-aware caching across sequential PRs',
+            'Chunked PR analysis not yet implemented; PRs exceeding 50 files or 5000 lines are truncated rather than chunked and merged',
+            'Secret scanning is regex-only; no entropy analysis or pre-commit hook integration; misses obfuscated JWT tokens',
+        ],
+        futureImprovements: [
+            'Integrate CodeQL or Semgrep for deep static analysis across all supported languages',
+            'Implement diff-aware caching for file-level analysis across sequential PRs',
+            'Add chunked PR analysis with merge for PRs exceeding 50 files',
+            'Integrate GitHub Advisory Database / NVD direct query instead of pip-audit shell-out',
+            'Add entropy-based secret scanning to catch obfuscated structured secrets',
+        ],
+    },
+    {
+        name: "ARJUNA flight log analysis",
+        status: "IIT Madras internship · in progress",
+        problem:
+            "A drone's flight log holds the reason a flight went wrong, but reading it means lining up setpoints, estimator output and raw sensors by hand. Worse, a controller holds its estimate on the setpoint, so “setpoint minus estimate” looks fine even when the drone is somewhere else. ARJUNA reads a log and reports every fault code, plus what the drone was told, what it thought and what really happened.",
+        approach: [
+            "Imports ULog with pyulog, verifies the hash chain, refuses unknown schema versions, frames or profiles, and keeps one timeline where missing data is NaN, never 0, and gaps are never filled",
+            "Rule checks for all 13 fault codes in the ARJUNA Flight Logging Standard v1.1, plus physics checks from the quadcopter model (hover balance, thrust residual, per-motor efficiency fit). These return in about a second with no AI",
+            "Cross-checks that tell a real fault from a lookalike: wind against a weak motor, a barometer reading a pressure that is impossible at that height, a compass disturbed by motor current",
+            "Any CSV is converted to a standard v1.1 .ulg first (time, angle and gyro units, g vs m/s² and the FRD→FLU frame flip are inferred and written down; columns that cannot be mapped are dropped and listed, never guessed), then goes through the same pipeline as a native log",
+            "An AI agent then investigates with code tools (signal stats, period comparison, frequency, correlation, motor outputs, what changed first before an event) and answers the pilot's “what I saw” report",
+        ],
+        failureFix:
+            "On reference flight 144832, setpoint minus estimate looked fine, because the controller kept its estimate on the 1.50 m setpoint wherever the drone actually was. The tracking module now builds an independent height (a range sensor, or GPS climb rate integrated from the ground, corrected for GPS delay, with an uncertainty) and compares all three. On 144832 the drone was told 1.50 m and really flew at about 0.55 m, and the same flight as CSV and as ULog must give that same answer.",
+        differentiators: [
+            "Told, thought, really: height and path are shown as the setpoint, the estimator's belief and a measurement the estimator did not produce, on one scale",
+            "A height finding is raised only when the whole chain holds (a steady setpoint, height anchored on the ground at both ends, GPS at 8 Hz or faster, a mismatch above the largest of 0.3 m, three times the uncertainty and 25% of the setpoint). Otherwise the report says why it could not check",
+            "The agent cannot submit until it has examined every finding; a validator then removes any sentence whose numbers do not trace to a tool result, any safety verdict and any cause stated as certain",
+            "Each check runs on its own: if one fails on an unusual log, the rest still run and the coverage table lists it as “could not run”",
+            "GPS coordinates and engineer labels are never sent to the AI, and an investigation only runs with consent per flight",
+        ],
+        tech: "Python · pyulog · NumPy · FastAPI · Next.js · OpenAI (gpt-5.4-mini) · Hugging Face Spaces · Vercel",
+        film: 'arjuna',
+        liveUrl: 'https://uav-telemetry.vercel.app/',
+        results: [
+            "Reproduces every expert label on the 188 real flights of the 263-flight dataset (0 missed across 8 fault codes) and classifies every flight the same way as the manual triage (flight, bench test, ground only)",
+            "The motor efficiency fit recovers a simulated 20%-weak motor to within 1%",
+            "The descent detector flags 8 flights, each a fall while the autopilot commanded a climb or a hold; 7 of the 8 also carry a MOTOR_ESC label",
+            "Cross-checks ran over 187 flights without an error; 126 read about half the real barometric pressure, all on the same board, which points at an MS5607 read as an MS5611",
+        ],
+        limitations: [
+            "The dataset is converted ArduPilot data at 10–25 Hz; the motor efficiency fit needs body rates and motor outputs at 100 Hz or more, so on these logs it says why it did not run",
+            "Most dataset flights have 5 Hz GPS, so their independent height is shown but not judged",
+            "The wind and motor-by-heading checks need headings at least 60–90° apart; otherwise they say they cannot tell wind from an airframe cause",
+            "The label comparison was made before the cross-checks were added and has not been repeated since",
+            "The ARJUNA guide asks for an offline-first assistant; this deployment uses a cloud model and sends only tool results",
+        ],
+        futureImprovements: [
+            "Read telemetry live during the flight instead of after landing, running the same checks on a rolling window",
+            "Turn findings into corrective actions while the mission is still running (for example, hold and turn slowly when a motor imbalance may be wind) so the pilot can finish the mission",
+            "Give preventive checks before the next flight from the history of a board's logs",
+            "Run the assistant offline on the ground station, and check RSA signatures once a board public key is configured",
         ],
     },
     {
@@ -165,48 +211,6 @@ const projects = [
             'Learned Causality: Replacing rule-based candidate scoring with statistically grounded causal inference models.',
             'Live Telemetry Connectors: Migrating evidence agents from mocked clients to production-ready Prometheus, Loki, and GitHub integrations.',
             'Durable Checkpointing: Integrating langgraph-checkpoint-postgres for persistent cross-process state management.',
-        ],
-    },
-    {
-        name: 'PRGuard AI',
-        problem:
-            'Code review is a bottleneck: it consumes senior developer hours, slows delivery, and vulnerabilities slip through when reviews are rushed. Automated linters catch syntax errors; human reviewers miss security flaws under fatigue. Neither produces structured confidence scores for findings.',
-        approach: [
-            'Three parallel Celery agents (Style, Logic, Security) on dedicated queues; each combines deterministic rule checks with LLM reasoning and runs in under 5 minutes with autoretry/backoff',
-            'Style agent retrieves semantically similar code from ChromaDB for project-specific conventions; Logic agent feeds tree-sitter AST summaries (Python/Go/TypeScript/Rust) to the LLM; Security agent runs regex + security-prompted LLM detection',
-            'Refinement loop (rounds 1–3) with a Coordinator agent and a Confidence Arbitrator that assigns weighted scores (rule_based: 0.9, llm_reasoning: 0.6, inferred: 0.3) and detects cross-concern disagreements',
-            'Full webhook security pipeline: HMAC-SHA256 verification, replay protection (Redis, 5-min TTL), timestamp validation, per-repo/IP rate limiting, sandboxed repo clones with LRU-evicted caching',
-        ],
-        failureFix:
-            'The batch review script silently killed all 4 workers when a single thread hit a JSONDecodeError from a truncated LLM response. The fix: wrapped json.loads() in try/except to record raw responses instead of crashing, switched from end-of-batch writes to per-PR incremental checkpoints, and added a --resume flag that skips completed PRs by reading the partial results file.',
-        differentiators: [
-            'Disagreement detection; flags when one agent reports high-severity findings that another does not',
-            'Hybrid confidence scoring prevents inflation from speculative LLM output',
-            'Webhook security: HMAC, replay protection, rate limiting, sandboxed clones, payload size limits',
-            'Structured JSON logging with OpenTelemetry trace propagation, Prometheus metrics, WebSocket live streaming',
-        ],
-        tech: 'Python · FastAPI · Celery · Redis · ChromaDB · tree-sitter · DeepSeek API · PostgreSQL · Docker',
-        results: [
-            '0.92 F1 (0.92 precision, 0.92 recall) on 50 real-world CVE-fix PRs from python/cpython and nodejs/node',
-            '0.82 F1 on synthetic benchmark of 200 fixture PRs (CI/regression gate)',
-            'Catches command injection, SQL injection, hardcoded secrets, bare excepts, off-by-one errors across 288 test cases at 77% coverage',
-            'Async pipeline with retry/backoff, circuit breakers, token budgeting, <30s median review time per PR',
-        ],
-        github: 'https://github.com/purvanshh/PRGuard-AI',
-        liveUrl: 'https://frontend-chi-three-97.vercel.app/',
-        limitations: [
-            'Rule-based detectors are shallow; regex heuristics produce false positives on complex code (not a replacement for Semgrep/CodeQL)',
-            'Multi-language support is uneven; AST parsing is Python-heavy; Go/TypeScript/Rust rely almost entirely on the LLM pass',
-            'No incremental analysis; every PR is fully re-analysed without diff-aware caching across sequential PRs',
-            'Chunked PR analysis not yet implemented; PRs exceeding 50 files or 5000 lines are truncated rather than chunked and merged',
-            'Secret scanning is regex-only; no entropy analysis or pre-commit hook integration; misses obfuscated JWT tokens',
-        ],
-        futureImprovements: [
-            'Integrate CodeQL or Semgrep for deep static analysis across all supported languages',
-            'Implement diff-aware caching for file-level analysis across sequential PRs',
-            'Add chunked PR analysis with merge for PRs exceeding 50 files',
-            'Integrate GitHub Advisory Database / NVD direct query instead of pip-audit shell-out',
-            'Add entropy-based secret scanning to catch obfuscated structured secrets',
         ],
     },
     {
@@ -421,6 +425,12 @@ const ProjectCard = ({ project }) => {
                             Code on GitHub
                         </a>
                     )}
+                    {project.film && (
+                        <a href={`#demos/${project.film}`} className="text-link">
+                            <PlayCircle size={15} aria-hidden="true" />
+                            Watch the demo
+                        </a>
+                    )}
                     {project.demo && (
                         <a
                             href={project.demo}
@@ -439,7 +449,7 @@ const ProjectCard = ({ project }) => {
                             rel="noopener noreferrer"
                             className="text-link"
                         >
-                        <ExternalLink size={15} aria-hidden="true" />
+                            <ExternalLink size={15} aria-hidden="true" />
                             Live demo
                         </a>
                     )}

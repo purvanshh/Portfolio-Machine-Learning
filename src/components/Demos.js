@@ -62,7 +62,7 @@ export const demos = [
         id: 'termer',
         name: 'Termer',
         description: 'Terminal hiring tests for engineers.',
-        url: 'https://web-purvanshs-projects.vercel.app/',
+        url: 'https://web-pearl-xi-eg8cmnz2ay.vercel.app/',
         length: '0:30',
         art: {
             style: 'streak',
