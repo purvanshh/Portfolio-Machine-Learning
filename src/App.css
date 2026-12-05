@@ -78,33 +78,41 @@
     left: 0;
     width: var(--tab-end);
     height: 100%;
-    border-bottom: 1px solid var(--line);
 }
 
 .hs-curve {
     left: var(--tab-end);
     width: 140px;
     height: 100%;
-    clip-path: path('M0 0H140V65H118C88 65 82 104 40 104H0Z');
+    clip-path: path('M0 0H140V64H118C88 64 82 104 40 104H0Z');
 }
 
-.hs-curve svg {
+/* The shadow layer: the same outline in solid colour, drawn below the glass
+   and filtered down to just its shadow. */
+.header-filter {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
+    width: 0;
+    height: 0;
 }
 
-.hs-curve path {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
+.header-shadow {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: calc(var(--bar-h) + var(--tab-depth));
+    z-index: -2;
+    pointer-events: none;
+    filter: url(#header-float);
+}
+
+.header-shadow > span {
+    position: absolute;
+    top: 0;
+    background: #000;
 }
 
 /* The full-screen menu covers the page, so the shape steps aside. */
-.site-header:has(.mobile-menu.open) .header-shape {
+.site-header:has(.mobile-menu.open) .header-shape,
+.site-header:has(.mobile-menu.open) .header-shadow {
     display: none;
 }
 
@@ -119,7 +127,6 @@
     left: calc(var(--tab-end) + 140px);
     right: 0;
     height: var(--bar-h);
-    border-bottom: 1px solid var(--line);
 }
 
 .tab-nav {
