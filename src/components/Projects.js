@@ -50,6 +50,7 @@ const projects = [
     },
     {
         name: "Nexora",
+        status: 'Live on Hugging Face',
         problem:
             "An office task like “log the latest Acme Corp invoice” looks simple until an agent picks the wrong sender, repeats a write that already landed, or reports a success it never checked. Nexora is a narrow prototype that does a few of these tasks end to end against a local mock company (mail, finance, HR): it plans, runs real tools, asks before writes, and checks the outcome itself.",
         approach: [
@@ -92,6 +93,7 @@ const projects = [
     },
     {
         name: 'PRGuard AI',
+        status: 'Live on Vercel',
         problem:
             'Code review is a bottleneck: it consumes senior developer hours, slows delivery, and vulnerabilities slip through when reviews are rushed. Automated linters catch syntax errors; human reviewers miss security flaws under fatigue. Neither produces structured confidence scores for findings.',
         approach: [
