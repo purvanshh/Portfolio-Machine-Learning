@@ -10,11 +10,9 @@ export const greetings = [
     { text: 'Hola', lang: 'es' },
     { text: 'Ciao', lang: 'it' },
     { text: 'こんにちは', lang: 'ja' },
-    { text: 'مرحبا', lang: 'ar' },
     { text: 'Привет', lang: 'ru' },
     { text: 'Xin chào', lang: 'vi' },
     { text: '안녕하세요', lang: 'ko' },
-    { text: '你好', lang: 'zh' },
     { text: 'नमस्ते', lang: 'hi' },
 ];
 
