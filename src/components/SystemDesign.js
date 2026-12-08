@@ -1,11 +1,13 @@
 import React, { useCallback, useState } from 'react';
 import { Github, X } from 'lucide-react';
+import { CaseStudyModal, caseStudies } from './caseStudies';
 
 const systems = [
     {
         name: 'Termer',
         tagline: 'Terminal hiring tests that score how an engineer worked, not only whether the fix passed',
         github: 'https://github.com/purvanshh/Termer',
+        hasCaseStudy: true,
         pipeline: [
             { label: 'curl | bash', sub: 'bash 3.2 or PowerShell client' },
             { label: 'Session', sub: 'proof of work · rate limit · intake' },
@@ -58,6 +60,7 @@ const systems = [
         name: "Nexora",
         tagline: "An office-task agent that asks before writes and checks its own results",
         github: "https://github.com/purvanshh/Nexora",
+        hasCaseStudy: true,
         pipeline: [
             { label: "Task", sub: "natural language, CLI or UI" },
             { label: "Planner", sub: "gpt-4o-mini, temperature 0" },
@@ -154,6 +157,7 @@ const systems = [
     {
         name: "ARJUNA flight log analysis",
         tagline: "Drone flight logs checked against the standard, the physics and an independent measurement",
+        hasCaseStudy: true,
         pipeline: [
             { label: "Upload", sub: ".ulg · flight .zip · .csv" },
             { label: "Convert", sub: "CSV → ARJUNA v1.1 .ulg" },
@@ -1661,7 +1665,7 @@ const SystemDesign = () => {
             <div className="panel-content">
                 <p className="page-intro">
                     The same projects drawn as systems: the request path, what happens when a part fails,
-                    and the trade-offs behind each choice. Five of them have a longer case study.
+                    and the trade-offs behind each choice. Each one has a longer case study.
                 </p>
                 {systems.map((s) => (
                     <SystemCard
@@ -1686,6 +1690,9 @@ const SystemDesign = () => {
             )}
             {selectedSystem === 'PRGuard AI' && (
                 <PRGuardCaseStudyModal onClose={close} />
+            )}
+            {caseStudies[selectedSystem] && (
+                <CaseStudyModal name={selectedSystem} onClose={close} />
             )}
         </section>
     );

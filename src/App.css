@@ -1238,6 +1238,13 @@
     gap: 12px;
 }
 
+/* Four cards sit as two rows of two instead of three and one. */
+@media (min-width: 640px) {
+    .sd-modal-grid--pairs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 .sd-modal-grid-card {
     background: var(--surface);
     border-radius: var(--radius);

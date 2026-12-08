@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createTypewriter } from '../lib/typewriterSound';
 
 // The greetings, in order. The first holds, the rest pass quickly, and the
 // last (Hindi) holds again before the curtain lifts.
@@ -35,6 +36,22 @@ const Intro = () => {
     const timers = useRef([]);
     const measureRef = useRef(null);
     const [wordWidth, setWordWidth] = useState(null);
+    const sound = useRef(null);
+
+    // A typewriter key strike on every word. It plays whenever the browser
+    // allows sound; there is no prompt, so a first visit may stay silent.
+    useEffect(() => {
+        if (!active) return undefined;
+        sound.current = createTypewriter();
+        return () => {
+            if (sound.current) sound.current.close();
+            sound.current = null;
+        };
+    }, [active]);
+
+    useEffect(() => {
+        if (phase === 'words' && sound.current) sound.current.strike();
+    }, [index, phase]);
 
     // The dot stays put, so the group is centred on the words that hold:
     // the first and the last. Measured in em, so it holds at every width.
@@ -84,16 +101,15 @@ const Intro = () => {
         return clear;
     }, [active, lift]);
 
-    // Any key or click skips straight to the lift.
+    // Escape skips straight to the lift. A click, tap or other key does not
+    // skip: it is what lets the browser start the typewriter sound.
     useEffect(() => {
         if (phase !== 'words') return undefined;
-        const skip = () => lift();
-        window.addEventListener('keydown', skip);
-        window.addEventListener('pointerdown', skip);
-        return () => {
-            window.removeEventListener('keydown', skip);
-            window.removeEventListener('pointerdown', skip);
+        const skip = (e) => {
+            if (e.key === 'Escape') lift();
         };
+        window.addEventListener('keydown', skip);
+        return () => window.removeEventListener('keydown', skip);
     }, [phase, lift]);
 
     if (phase === 'done') return null;
