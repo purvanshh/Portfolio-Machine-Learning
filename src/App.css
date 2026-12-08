@@ -1776,3 +1776,165 @@ button.text-link {
         margin-left: 0;
     }
 }
+
+/* ============ Intro ============ */
+/* A greeting in twelve languages on a warm stone ground, then the screen
+   lifts away with a curved hem onto the page beneath. Plays once a session;
+   the decision is made in public/index.html. */
+.intro {
+    --intro-bg: #edebe3;
+    --intro-green: #089650;
+    --intro-glow: 47, 207, 122;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--intro-bg);
+    color: var(--intro-green);
+    will-change: transform;
+}
+
+/* The hem: an ellipse hanging under the screen. Out of sight while the
+   screen is down, it shows as the screen rises and flattens as it clears.
+   A soft shadow draws its edge against the white page. */
+.intro-skirt {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -10%;
+    width: 120%;
+    height: clamp(120px, 28vh, 300px);
+    background: var(--intro-bg);
+    border-radius: 0 0 50% 50%;
+    box-shadow: 0 24px 48px rgba(35, 35, 35, 0.08);
+    transform-origin: 50% 0;
+}
+
+/* The dot is pinned and the word runs to its right, so only the word
+   changes; the dot never moves. The group is centred on the width of the
+   words that hold (--word-w, measured in Intro.js): dot + gap + word. */
+.intro-word {
+    --dot: 0.22em;
+    --gap: 0.32em;
+    position: absolute;
+    top: 50%;
+    left: calc(50% - (var(--dot) + var(--gap) + var(--word-w, 2.6em)) / 2);
+    margin-top: -0.6em;
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    font-size: clamp(30px, 4.2vw, 52px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+    /* A soft mint glow: a tight halo for crispness, a wide one for light. */
+    text-shadow:
+        0 0 1px rgba(var(--intro-glow), 0.35),
+        0 0 14px rgba(var(--intro-glow), 0.45),
+        0 0 34px rgba(var(--intro-glow), 0.25);
+}
+
+.intro-dot {
+    width: var(--dot);
+    height: var(--dot);
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow:
+        0 0 0 0.1em rgba(var(--intro-glow), 0.18),
+        0 0 14px rgba(var(--intro-glow), 0.7);
+    animation:
+        intro-dot-in 0.6s var(--ease) both,
+        intro-dot-pulse 1.6s ease-in-out 0.6s infinite;
+}
+
+.intro-measure {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-measure > span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+}
+
+.intro-text {
+    animation: intro-word-in 0.3s ease-out both;
+}
+
+.intro.is-leaving {
+    animation: intro-lift 1s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.intro.is-leaving .intro-skirt {
+    animation: intro-hem 1s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.intro.is-leaving .intro-word {
+    animation: intro-word-out 0.5s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+@keyframes intro-dot-in {
+    from {
+        transform: scale(0);
+    }
+}
+
+/* Each word arrives with a brief flare of glow that settles. */
+@keyframes intro-word-in {
+    from {
+        opacity: 0;
+        filter: blur(5px);
+        transform: translateY(0.1em);
+        text-shadow:
+            0 0 2px rgba(var(--intro-glow), 0.6),
+            0 0 24px rgba(var(--intro-glow), 0.8),
+            0 0 48px rgba(var(--intro-glow), 0.5);
+    }
+}
+
+@keyframes intro-dot-pulse {
+    50% {
+        box-shadow:
+            0 0 0 0.22em rgba(var(--intro-glow), 0.12),
+            0 0 22px rgba(var(--intro-glow), 0.9);
+    }
+}
+
+@keyframes intro-word-out {
+    to {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+}
+
+@keyframes intro-lift {
+    to {
+        transform: translateY(-100%);
+    }
+}
+
+/* The hem stays deep through most of the lift and flattens at the end. */
+@keyframes intro-hem {
+    0%,
+    45% {
+        transform: scaleY(1);
+    }
+    100% {
+        transform: scaleY(0);
+    }
+}
+
+/* The page waits a little low under the screen and settles as it lifts. */
+html[data-intro="cover"] .site-header,
+html[data-intro="cover"] .portfolio {
+    transform: translateY(6vh);
+}
+
+html[data-intro="leaving"] .site-header,
+html[data-intro="leaving"] .portfolio {
+    transform: none;
+    transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+}

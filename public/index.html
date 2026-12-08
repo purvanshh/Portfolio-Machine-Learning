@@ -22,6 +22,25 @@
     href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <title>Purvansh Sahu, machine learning engineer</title>
+  <!-- The opening greeting plays once a session, never under reduced motion.
+       Decided here, before anything paints, so the dark screen is the first frame. -->
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (sessionStorage.getItem('intro-seen')) return;
+        sessionStorage.setItem('intro-seen', '1');
+        document.documentElement.dataset.intro = 'cover';
+      } catch (e) { /* storage blocked: skip the intro */ }
+    })();
+  </script>
+  <style>
+    html[data-intro="cover"],
+    html[data-intro="cover"] body {
+      background: #edebe3;
+      overflow: hidden;
+    }
+  </style>
 </head>
 
 <body>

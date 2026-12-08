@@ -11,6 +11,7 @@ import {
   SystemDesign,
   Contact,
   Footer,
+  Intro,
 } from './components';
 import TabNav, { tabs } from './components/TabNav';
 import { demos } from './components/Demos';
@@ -64,6 +65,7 @@ function App() {
 
   return (
     <>
+      <Intro />
       <a className="skip-link" href="#main">Skip to content</a>
       <TabNav activeTab={activeTab} onSelect={selectTab} />
       <div className="portfolio">
