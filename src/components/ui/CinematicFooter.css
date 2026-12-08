@@ -1,0 +1,351 @@
+/* Cinematic footer, in the site's green: a near-black forest ground, mint
+   glow and the accent green for highlights. */
+.cf-curtain {
+    --cf-bg: #0c110e;
+    --cf-ink: #eef3ef;
+    --cf-muted: #93a097;
+    --cf-green: #2fcf7a;
+    --cf-mint: #a1ffcb;
+    --cf-deep: #0d6b41;
+
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    width: 100%;
+    margin-top: 96px;
+    clip-path: polygon(0% 0, 100% 0%, 100% 100%, 0 100%);
+}
+
+.cf-footer {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: var(--cf-bg);
+    color: var(--cf-ink);
+    font-family: var(--font);
+}
+
+/* Ambient light and grid */
+.cf-aurora {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 80vw;
+    height: 60vh;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(47, 207, 122, 0.2) 0%,
+        rgba(13, 107, 65, 0.22) 40%,
+        transparent 70%
+    );
+    animation: cf-breathe 8s ease-in-out infinite alternate;
+}
+
+.cf-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: 60px 60px;
+    background-image:
+        linear-gradient(to right, rgba(161, 255, 203, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(161, 255, 203, 0.05) 1px, transparent 1px);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+}
+
+/* Giant outlined name at the foot */
+.cf-giant {
+    position: absolute;
+    left: 50%;
+    bottom: -5vh;
+    translate: -50% 0;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    font-size: 22vw;
+    line-height: 0.75;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(161, 255, 203, 0.1);
+    background: linear-gradient(180deg, rgba(47, 207, 122, 0.22) 0%, transparent 60%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+/* Tilted marquee band */
+.cf-marquee {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    width: 100%;
+    z-index: 2;
+    overflow: hidden;
+    padding: 16px 0;
+    border-block: 1px solid rgba(161, 255, 203, 0.12);
+    background: rgba(12, 17, 14, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: rotate(-2deg) scale(1.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
+.cf-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: cf-marquee 40s linear infinite;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cf-muted);
+}
+
+.cf-marquee-row {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    padding: 0 24px;
+}
+
+.cf-marquee-star {
+    color: var(--cf-green);
+    opacity: 0.7;
+}
+
+/* Centre */
+.cf-center {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1024px;
+    margin: 80px auto 0;
+    padding: 0 24px;
+}
+
+.cf-heading {
+    margin-bottom: 48px;
+    text-align: center;
+    font-size: clamp(44px, 8vw, 104px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, var(--cf-ink) 0%, rgba(161, 255, 203, 0.45) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 24px rgba(47, 207, 122, 0.18));
+}
+
+.cf-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+}
+
+.cf-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.cf-links-row--small {
+    gap: 12px;
+}
+
+/* Glass pills */
+.cf-magnetic {
+    cursor: pointer;
+}
+
+.cf-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--cf-ink);
+    background: linear-gradient(145deg, rgba(161, 255, 203, 0.06) 0%, rgba(161, 255, 203, 0.015) 100%);
+    border: 1px solid rgba(161, 255, 203, 0.12);
+    box-shadow:
+        0 10px 30px -10px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(161, 255, 203, 0.12),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition:
+        background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+a.cf-pill:hover,
+button.cf-pill:hover {
+    color: var(--cf-ink);
+    background: linear-gradient(145deg, rgba(47, 207, 122, 0.16) 0%, rgba(47, 207, 122, 0.04) 100%);
+    border-color: rgba(47, 207, 122, 0.45);
+    box-shadow:
+        0 20px 40px -10px rgba(0, 0, 0, 0.7),
+        0 0 24px -6px rgba(47, 207, 122, 0.45),
+        inset 0 1px 1px rgba(161, 255, 203, 0.25);
+}
+
+.cf-pill:focus-visible {
+    outline: 2px solid var(--cf-mint);
+    outline-offset: 3px;
+}
+
+.cf-pill--lg {
+    padding: 18px 36px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.cf-pill--lg svg {
+    width: 22px;
+    height: 22px;
+    color: var(--cf-muted);
+    transition: color 0.3s;
+}
+
+.cf-pill--lg:hover svg {
+    color: var(--cf-green);
+}
+
+.cf-pill--sm {
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cf-muted);
+}
+
+/* Bottom bar */
+.cf-bottom {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    padding: 0 48px 32px;
+}
+
+.cf-copy {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cf-muted);
+}
+
+.cf-badge {
+    gap: 8px;
+    padding: 10px 22px;
+    cursor: default;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cf-muted);
+}
+
+.cf-badge strong {
+    margin-left: 4px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--cf-ink);
+}
+
+.cf-heart {
+    display: inline-block;
+    font-size: 15px;
+    color: var(--cf-green);
+    animation: cf-heartbeat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.cf-top {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    color: var(--cf-muted);
+}
+
+.cf-top svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s;
+}
+
+.cf-top:hover svg {
+    transform: translateY(-6px);
+}
+
+@keyframes cf-breathe {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+}
+
+@keyframes cf-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@keyframes cf-heartbeat {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(47, 207, 122, 0.5)); }
+    15%, 45% { transform: scale(1.2); filter: drop-shadow(0 0 10px rgba(47, 207, 122, 0.85)); }
+    30% { transform: scale(1); }
+}
+
+@media (max-width: 768px) {
+    .cf-bottom {
+        flex-direction: column;
+        gap: 16px;
+        padding: 0 20px 24px;
+    }
+    .cf-badge { order: 1; }
+    .cf-copy { order: 2; font-size: 10px; }
+    .cf-top { order: 3; }
+    .cf-pill--lg { padding: 14px 24px; font-size: 14px; }
+    .cf-pill--sm { padding: 8px 16px; font-size: 12px; }
+    .cf-marquee-track { font-size: 11px; }
+    .cf-heading { margin-bottom: 32px; }
+    .cf-center { margin-top: 64px; }
+}
+
+@media (max-height: 640px) {
+    .cf-marquee { display: none; }
+    .cf-center { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-aurora { transform: translate(-50%, -50%); }
+    .cf-marquee-track,
+    .cf-heart,
+    .cf-aurora { animation: none; }
+}
