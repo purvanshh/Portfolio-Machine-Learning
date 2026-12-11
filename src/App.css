@@ -409,6 +409,12 @@
     margin-top: 48px;
 }
 
+/* A little rounder than the site's other buttons. The glass "See the
+   projects" (laptops) takes the same 14px through its own class. */
+.hero-actions .btn {
+    border-radius: 14px;
+}
+
 /* ============ Selected work ============ */
 .work-list {
     list-style: none;

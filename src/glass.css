@@ -9,6 +9,7 @@
 @source "./components/liquid-glass";
 @source "./components/Footer.js";
 @source "./components/Intro.js";
+@source "./components/Hero.js";
 
 /* The one line of Tailwind's preflight the kit leans on that the site's own
    reset (index.css) lacks: borders start at 0 and solid, so `border` draws a
