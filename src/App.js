@@ -55,9 +55,12 @@ function App() {
     writeHash(activeTab, film);
   }, [activeTab, film]);
 
-  const selectTab = useCallback((id) => {
+  // `instant`: a page sweep (the footer's links) turns the page behind its
+  // wave, so the new tab is already at its top when the wave uncovers it.
+  const selectTab = useCallback((id, { instant = false } = {}) => {
     setRoute({ tab: id, film: null });
-    smoothScrollToTop(500);
+    if (instant) window.scrollTo(0, 0);
+    else smoothScrollToTop(500);
   }, []);
 
   const playFilm = useCallback((id) => setRoute({ tab: 'demos', film: id }), []);

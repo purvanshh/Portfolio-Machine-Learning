@@ -82,7 +82,8 @@ function Marquee({ items }) {
         </div>
     );
     return (
-        <div className="cf-marquee">
+        // Moves by itself: a page sweep from the links leans in short of it.
+        <div className="cf-marquee" data-sweep-above="">
             <div className="cf-marquee-track">
                 {row(false)}
                 {row(true)}
@@ -96,7 +97,7 @@ function Marquee({ items }) {
  * page scrolls off it (a curtain reveal via clip-path on the wrapper).
  *
  * primaryLinks:   [{ label, href, icon }] large pills (icon is a React node)
- * secondaryLinks: [{ label, href, onClick }] small pills
+ * secondaryLinks: [{ label, href, onClick, ...handlers }] small pills
  */
 export function CinematicFooter({
     giantText,
@@ -198,12 +199,12 @@ export function CinematicFooter({
                             ))}
                         </div>
                         <div className="cf-links-row cf-links-row--small">
-                            {secondaryLinks.map(({ label, href, onClick }) => (
+                            {secondaryLinks.map(({ label, href, ...handlers }) => (
                                 <MagneticButton
                                     key={label}
                                     as="a"
                                     href={href}
-                                    onClick={onClick}
+                                    {...handlers}
                                     className="cf-pill cf-pill--sm"
                                 >
                                     {label}
