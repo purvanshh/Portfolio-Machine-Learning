@@ -86,6 +86,10 @@ export function createTypewriter({ volume = 0.5 } = {}) {
 
     return {
         strike,
+        /** Starts the sound from a press (which the browser allows), settling once it runs or is refused. */
+        start() {
+            return ctx.state === 'running' ? Promise.resolve() : ctx.resume().catch(() => {});
+        },
         close() {
             events.forEach((e) => window.removeEventListener(e, unlock, { capture: true }));
             ctx.close().catch(() => {});

@@ -1748,6 +1748,56 @@ button.text-link {
     will-change: transform;
 }
 
+/* The Start screen: a quiet line over the one button, in the middle. */
+.intro-start {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 0 var(--gutter);
+    overflow: hidden;
+    animation: fade-in 0.6s var(--ease) both;
+}
+
+.intro-start-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--accent-ink);
+}
+
+/* The button sits in the middle of the cobweb; the web is centred on it,
+   behind it, and never takes a press. */
+.intro-start-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.intro-start-stage > .intro-web {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: calc(var(--web, 640px) / -2) 0 0 calc(var(--web, 640px) / -2);
+    pointer-events: none;
+}
+
+/* The greeting's own glowing dot, small, between the name and the note. */
+.intro-start-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--intro-green);
+    box-shadow: 0 0 10px rgba(var(--intro-glow), 0.8);
+    animation: intro-dot-pulse 1.6s ease-in-out infinite;
+}
+
 /* The hem: an ellipse hanging under the screen. Out of sight while the
    screen is down, it shows as the screen rises and flattens as it clears.
    A soft shadow draws its edge against the white page. */
