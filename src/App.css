@@ -128,6 +128,11 @@
     background: #000;
 }
 
+/* The full-screen menu covers the page, so the shape steps aside. */
+.site-header:has(.mobile-menu.open) .header-shape,
+.site-header:has(.mobile-menu.open) .header-shadow {
+    display: none;
+}
 
 .tab-nav {
     max-width: var(--wrap);
@@ -202,8 +207,19 @@
     background: var(--accent-line);
 }
 
-/* The glass menu (TabNav) stands in for the links on narrow screens. */
-.nav-menu {
+.menu-toggle {
+    display: none;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.mobile-menu {
     display: none;
 }
 
@@ -1343,9 +1359,45 @@
         display: none;
     }
 
-    .nav-menu {
-        display: flex;
+    .menu-toggle {
+        display: inline-flex;
         align-items: center;
+    }
+
+    .mobile-menu.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 64px 0 0 0;
+        padding: 24px var(--gutter) 40px;
+        background: var(--bg);
+        overflow-y: auto;
+        animation: fade-in 0.2s var(--ease);
+    }
+
+    .mobile-menu-link {
+        min-height: 64px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: none;
+        text-align: left;
+        font-size: 32px;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+        color: var(--muted);
+        cursor: pointer;
+    }
+
+    .mobile-menu-link.active {
+        color: var(--ink);
+    }
+
+    .mobile-menu-mail {
+        margin-top: auto;
+        padding-top: 32px;
+        min-height: 44px;
+        font-size: 16px;
+        color: var(--muted);
     }
 
     .panel {

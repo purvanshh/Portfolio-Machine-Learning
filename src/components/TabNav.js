@@ -1,13 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
-import {
-    GlassMenu,
-    GlassMenuContent,
-    GlassMenuItem,
-    GlassMenuRadioGroup,
-    GlassMenuRadioItem,
-    GlassMenuSeparator,
-    GlassMenuTrigger,
-} from './liquid-glass/glass-menu';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FOLDER_UNITS, TAB_RISE, TAB_START, demoCellWidth, folderWidth } from '../lib/folderGeometry';
 
 export const tabs = [
@@ -47,10 +38,24 @@ function useFolderAlignedCurve(ref) {
 }
 
 const TabNav = ({ activeTab, onSelect }) => {
+    const [menuOpen, setMenuOpen] = useState(false);
     const headerRef = useRef(null);
     useFolderAlignedCurve(headerRef);
 
-    const choose = (id) => onSelect(id);
+    useEffect(() => {
+        document.body.style.overflow = menuOpen ? 'hidden' : '';
+        if (!menuOpen) return undefined;
+        const onKey = (e) => {
+            if (e.key === 'Escape') setMenuOpen(false);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [menuOpen]);
+
+    const choose = (id) => {
+        setMenuOpen(false);
+        onSelect(id);
+    };
 
     return (
         <header className="site-header" ref={headerRef}>
@@ -105,38 +110,35 @@ const TabNav = ({ activeTab, onSelect }) => {
                     ))}
                 </div>
 
-                {/* Narrow screens: the pill's own glass pours down into the menu
-                    (GlassMenu), and runs back up on a choice, a press outside or Escape. */}
-                <div className="nav-menu">
-                    <GlassMenu>
-                        <GlassMenuTrigger className="[--glass-tint:#f4fff9]">
-                            Menu
-                        </GlassMenuTrigger>
-                        <GlassMenuContent align="end" className="min-w-60">
-                            <GlassMenuRadioGroup value={activeTab} onValueChange={choose}>
-                                {tabs.map((tab) => (
-                                    <GlassMenuRadioItem
-                                        key={tab.id}
-                                        value={tab.id}
-                                        className="text-[var(--muted)] data-[checked]:text-[var(--accent-ink)]"
-                                    >
-                                        {tab.label}
-                                    </GlassMenuRadioItem>
-                                ))}
-                            </GlassMenuRadioGroup>
-                            <GlassMenuSeparator />
-                            <GlassMenuItem
-                                className="text-[var(--muted)]"
-                                onSelect={() => {
-                                    window.location.href = 'mailto:purvanshhsahu@gmail.com';
-                                }}
-                            >
-                                purvanshhsahu@gmail.com
-                            </GlassMenuItem>
-                        </GlassMenuContent>
-                    </GlassMenu>
-                </div>
+                <button
+                    className="menu-toggle"
+                    aria-expanded={menuOpen}
+                    aria-controls="mobile-menu"
+                    onClick={() => setMenuOpen((open) => !open)}
+                >
+                    {menuOpen ? 'Close' : 'Menu'}
+                </button>
             </nav>
+
+            <div
+                id="mobile-menu"
+                className={`mobile-menu ${menuOpen ? 'open' : ''}`}
+                hidden={!menuOpen}
+            >
+                {tabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        className={`mobile-menu-link ${activeTab === tab.id ? 'active' : ''}`}
+                        onClick={() => choose(tab.id)}
+                        aria-current={activeTab === tab.id ? 'page' : undefined}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+                <a className="mobile-menu-mail" href="mailto:purvanshhsahu@gmail.com">
+                    purvanshhsahu@gmail.com
+                </a>
+            </div>
         </header>
     );
 };

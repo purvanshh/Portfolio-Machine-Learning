@@ -76,11 +76,13 @@
     line-height: 0.75;
     font-weight: 600;
     letter-spacing: -0.05em;
-    color: transparent;
+    /* Solid letters faded by one gradient mask, not a gradient clipped to
+       the text: the page sweep's picture of the page draws text in its
+       colour and can fade it by a mask, so the letters lean with the page. */
+    color: rgba(47, 207, 122, 0.22);
     -webkit-text-stroke: 1px rgba(161, 255, 203, 0.1);
-    background: linear-gradient(180deg, rgba(47, 207, 122, 0.22) 0%, transparent 60%);
-    -webkit-background-clip: text;
-    background-clip: text;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 60%);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 60%);
 }
 
 /* Tilted marquee band */
@@ -146,10 +148,12 @@
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
-    background: linear-gradient(180deg, var(--cf-ink) 0%, rgba(161, 255, 203, 0.45) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    /* Ink at the top running into a faint mint at the foot, as solid
+       mint-white letters under one gradient mask (see .cf-giant: the page
+       sweep's picture can draw this, not a gradient clipped to the text). */
+    color: #e4f6eb;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 100%);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 100%);
     filter: drop-shadow(0 0 24px rgba(47, 207, 122, 0.18));
 }
 
