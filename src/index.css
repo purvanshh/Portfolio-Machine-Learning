@@ -59,7 +59,9 @@ button {
   color: var(--ink);
 }
 
-:focus-visible {
+/* Liquid-glass controls draw their own rounded ring; a square outline and a
+   4px radius here would flatten their pill shape. */
+:focus-visible:not([data-glass-host]) {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
   border-radius: 4px;

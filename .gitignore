@@ -24,3 +24,6 @@ yarn-error.log*
 
 # original demo videos (web copies live in public/demos)
 /src/vids
+
+# Built from src/glass.css by npm run glass:css
+/public/glass.css

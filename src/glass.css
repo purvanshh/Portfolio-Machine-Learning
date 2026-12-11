@@ -1,0 +1,28 @@
+/* Tailwind v4 for the liquid-glass kit only. Built by `npm run glass:css` into
+   public/glass.css and linked from index.html, outside CRA's own PostCSS.
+   No preflight, so the site's own reset and styles stay as they are, and the
+   utilities are unlayered so they win over the `*` reset in index.css. */
+@import "tailwindcss/theme.css" layer(theme);
+/* Only the files listed below are scanned, never the site's own class names. */
+@tailwind utilities source(none);
+
+@source "./components/liquid-glass";
+@source "./components/Footer.js";
+@source "./components/TabNav.js";
+@source "./components/Intro.js";
+
+/* The one line of Tailwind's preflight the kit leans on that the site's own
+   reset (index.css) lacks: borders start at 0 and solid, so `border` draws a
+   hairline and a popover (UI SDK's menu) loses the browser's black frame.
+   Kept to the kit's own elements; layered, so any utility still wins. */
+@layer base {
+  :where([data-glass-host], [data-glass-popup], [data-glass-skip], [popover]),
+  :where([data-glass-host], [data-glass-popup], [data-glass-skip], [popover]) *,
+  :where([data-glass-host], [data-glass-popup], [data-glass-skip], [popover]) ::before,
+  :where([data-glass-host], [data-glass-popup], [data-glass-skip], [popover]) ::after {
+    border: 0 solid;
+  }
+}
+
+/* The site is light only: never switch the glass to its dark look on a dark OS. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
