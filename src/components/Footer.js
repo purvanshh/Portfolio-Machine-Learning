@@ -9,6 +9,29 @@ import { sweepFrom, sweepPage, warmSweep } from './liquid-glass/glass-sweep';
 // light, pale (--accent-ink, --accent-line, --accent, a mint-white).
 const MINT = ['#0d6b41', '#2fcf7a', '#a1ffcb', '#effff6'];
 
+/** How long a sweep is waited for while the previous one is put away (ms). */
+const RETRY_FOR = 5000;
+
+/**
+ * Whether a sweep can play in this browser at all, as glass-sweep checks it:
+ * motion allowed, view transitions and WebGL2. Only then is a refused sweep
+ * worth trying again (the last one is still finishing); otherwise the tab
+ * opens at once. WebGL2 is asked once.
+ */
+let webgl2;
+function canSweepHere() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (typeof document.startViewTransition !== 'function') return false;
+    if (webgl2 === undefined) {
+        try {
+            webgl2 = !!document.createElement('canvas').getContext('webgl2');
+        } catch (e) {
+            webgl2 = false;
+        }
+    }
+    return webgl2;
+}
+
 const primaryLinks = [
     { label: 'Email me', href: 'mailto:purvanshhsahu@gmail.com', icon: <Mail aria-hidden="true" /> },
     { label: 'GitHub', href: 'https://github.com/purvanshh', icon: <Github aria-hidden="true" /> },
@@ -46,19 +69,39 @@ function Footer({ onSelect }) {
     // waited on, then a mint ring opens out of the pill and the new tab is behind
     // it, at the top. Where nothing can play (reduced motion, no WebGL2, no view
     // transitions) the tab just opens.
+    //
+    // A sweep plays one at a time. A press soon after the last one (it ends that
+    // turn at once) lands while it is still being put away, so the new sweep is
+    // tried again each frame for a moment rather than opening the tab plainly.
+    const retry = useRef(0);
+    useEffect(() => () => cancelAnimationFrame(retry.current), []);
+
     const open = (id, control) => {
+        cancelAnimationFrame(retry.current);
         const change = () => flushSync(() => onSelect(id, { instant: true }));
-        const played = sweepPage({
-            ...sweepFrom(control, 'center'),
-            // The footer is still there on the new page, so the pill would be
-            // carried over it as a layer of its own and linger on top. With
-            // nothing kept clear, the ring crosses the pill like the rest.
-            under: null,
-            colors: MINT,
-            work: Promise.resolve(),
-            change,
-        });
-        if (!played) onSelect(id);
+        const play = () =>
+            sweepPage({
+                ...sweepFrom(control, 'center'),
+                // The footer is still there on the new page, so the pill would be
+                // carried over it as a layer of its own and linger on top. With
+                // nothing kept clear, the ring crosses the pill like the rest.
+                under: null,
+                colors: MINT,
+                work: Promise.resolve(),
+                change,
+            });
+        if (play()) return;
+        if (!canSweepHere()) {
+            onSelect(id);
+            return;
+        }
+        const until = performance.now() + RETRY_FOR;
+        const again = () => {
+            if (play()) return;
+            if (performance.now() < until) retry.current = requestAnimationFrame(again);
+            else onSelect(id);
+        };
+        retry.current = requestAnimationFrame(again);
     };
 
     const secondaryLinks = pages.map(({ label, id }) => ({
