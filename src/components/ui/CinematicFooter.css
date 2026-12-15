@@ -336,7 +336,7 @@ button.cf-pill:hover {
     .cf-copy { order: 2; font-size: 10px; }
     .cf-top { order: 3; }
     .cf-pill--lg { padding: 14px 24px; font-size: 14px; }
-    .cf-pill--sm { padding: 8px 16px; font-size: 12px; }
+    .cf-pill--sm { padding: 8px 18px; font-size: 13px; min-height: 44px; }
     .cf-marquee-track { font-size: 11px; }
     .cf-heading { margin-bottom: 32px; }
     .cf-center { margin-top: 64px; }

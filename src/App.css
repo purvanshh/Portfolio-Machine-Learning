@@ -128,10 +128,16 @@
     background: #000;
 }
 
-/* The full-screen menu covers the page, so the shape steps aside. */
-.site-header:has(.mobile-menu.open) .header-shape,
-.site-header:has(.mobile-menu.open) .header-shadow {
+/* The full-screen menu covers the page, so the tab steps aside; the bar
+   stays, solid, so the page never shows through behind the name. */
+.site-header:has(.mobile-menu.open) .header-shadow,
+.site-header:has(.mobile-menu.open) .hs-tab,
+.site-header:has(.mobile-menu.open) .hs-curve {
     display: none;
+}
+
+.site-header:has(.mobile-menu.open) .hs-bar {
+    background: var(--bg);
 }
 
 .tab-nav {
@@ -1466,8 +1472,65 @@
 }
 
 @media (max-width: 600px) {
+    /* On a phone the folder tab under the name hangs over the text as it
+       scrolls by, and every pixel of height counts: the bar alone. */
+    .site-header .hs-tab,
+    .site-header .hs-curve {
+        display: none;
+    }
+
+    .header-shape,
+    .header-shadow {
+        height: var(--bar-h);
+    }
+
     .hero {
         padding: 64px 0 56px;
+    }
+
+    /* The pipeline reads top to bottom instead of scrolling sideways
+       with its last steps cut off at the edge. */
+    .sd-pipeline {
+        flex-direction: column;
+        gap: 4px;
+        overflow: visible;
+        padding-bottom: 0;
+    }
+
+    .sd-pipe-node {
+        min-width: 0;
+    }
+
+    .sd-pipe-arrow {
+        align-self: flex-start;
+        margin-left: 16px;
+        transform: rotate(90deg);
+        line-height: 1;
+    }
+
+    /* The case study first and full width, the other two side by side. */
+    .sd-card-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+
+    .sd-card-actions .project-link {
+        justify-content: center;
+    }
+
+    .sd-card-actions .sd-case-btn {
+        grid-column: 1 / -1;
+        order: -1;
+    }
+
+    /* No GitHub link: the details button takes the row alone. */
+    .sd-card-actions > .sd-case-btn:first-child ~ .sd-expand-btn {
+        grid-column: 1 / -1;
+    }
+
+    .sd-metric-value {
+        font-size: 22px;
     }
 
     .hero-facts {
