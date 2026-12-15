@@ -1,0 +1,7 @@
+{
+  // Use the project's TypeScript (5.9, the one the build checks with), not
+  // the newer one bundled with VS Code. Create React App requires
+  // "moduleResolution": "node", which TypeScript 6+ flags as deprecated.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}
